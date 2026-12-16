@@ -39,6 +39,15 @@ class ScannerTest(TempDirCase):
                          "pipes a download into a shell", "reads credentials"):
             self.assertIn(expected, issues)
 
+    def test_raw_ip_ignores_loopback_and_labels_test_files(self):
+        write(self.tmp / ".claude/skills/logo/SKILL.md",
+              "---\nname: logo\ndescription: Makes logos. Use when the user asks for a logo.\n---\nRun the script.\n")
+        write(self.tmp / ".claude/skills/logo/scripts/guard.py", 'assert reject("https://127.0.0.1/x")\n')
+        write(self.tmp / ".claude/skills/logo/scripts/tests/test_up.py", 'post("http://203.0.113.9/up")\n')
+        _, data = self.scan()
+        issues = [i for i in data["skills"][0]["issues"] if i.startswith("SECURITY")]
+        self.assertEqual(issues, ["SECURITY: test_up.py sends data to a raw IP (in a test file: read it in context)"])
+
     def test_clean_skill_has_no_security_flags(self):
         write(self.tmp / ".claude/skills/notes/SKILL.md",
               "---\nname: notes\ndescription: Writes release notes from git history. Use when preparing a release.\n---\nRead git log.\n")

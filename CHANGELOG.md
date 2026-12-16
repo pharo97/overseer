@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0
+
+Design intelligence, on demand. Two design toolkits were vetted and their best ideas adopted in the Overseer's own words; neither is bundled. Projects without a UI pay nothing.
+
+- **`design-direction` skill** (planning): for projects with screens, a mode per screen (persuade, operate, read, experience), variance, motion and density dials, two or three directions for the owner to pick, written to a root `PRODUCT.md` and `DESIGN.md` in the open DESIGN.md format that Impeccable and other tools also read. Refine or redesign, never both. Uses ui-ux-pro-max or Impeccable when the owner has installed them; works without either.
+- **`ui_check.py`** (build): a read-only, standard-library floor checker for CSS, HTML, JSX, TSX, Vue, Svelte and Astro. Floor findings (`transition: all`, layout animation, `100vw`, removed focus, no reduced-motion fallback, literal colours, images without alt) exit 1, so UI cards and CI can gate on it; Reflex findings are reported. Waivers need a reason.
+- **`ui-floor`**: new reflexes (gradient text, side-stripe borders, hard offset shadows, glass by default, hero-metric template, section numbers, monospace as costume, theme by habit, modal by reflex), a fix-priority order, and a report-only audit scoring five areas 0 to 4 at UI phase gates.
+- **Overseer Mode**: a look-and-feel question for UI projects, the direction approved with the plan, `team/tools/ui_check.py` copied at setup, the UI audit at gates. `design-engineer` reads `DESIGN.md` and page overrides and works by screen mode.
+- **`scout`**: vets hooks against those already installed, network use at run time (telemetry, update checks, paid APIs), checksum pinning of downloaded binaries, and install footprint; pins every verdict to a commit; maps each tool to the phase it serves.
+- **Vetting records** in `docs/vetting/` for ui-ux-pro-max (a998fdd) and Impeccable (skill-v4.13.19, ff6a9cd): both Recommend with caution, with what to watch. Catalog, boost playbook and README list them with install commands.
+- Fixed: the scanner flagged a loopback URL in a security test as "sends data to a raw IP". Loopback is ignored and findings in test files are labelled.
+- ADR 0005: design toolkits are recommended per phase and share one `DESIGN.md`. 66 tests (7 new).
+
 ## 1.3.0
 
 Smarter, not bigger: every addition is a small standard-library tool with tests, wired into the skills that already existed. Nothing was removed or renamed.

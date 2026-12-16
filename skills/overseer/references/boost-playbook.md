@@ -23,7 +23,8 @@ Each boost: trigger (what the audit found), action, verification. Apply only app
 | No plan before a big build | `blueprint` | Pack exists; owner signs off decisions |
 | No task log | `task-log` skill plus a line in `CLAUDE.md` | Next agent run appends an entry |
 | Unknown domain or API | `research` then link the knowledge file from the agents that need it | File cites primary sources |
-| UI looks generated | `ui-floor`; recommend hallmark or taste-skill install | Floor checklist and screenshots |
+| UI looks generated | `ui-floor` and `ui_check.py`; recommend hallmark, taste-skill or impeccable install | `ui_check.py` with zero Floor findings, and screenshots |
+| UI project with no `DESIGN.md` | `design-direction` | `DESIGN.md` lint passes; owner approved the direction |
 | Public site, no SEO basics | `seo-specialist` agent; recommend claude-seo install | Metadata, sitemap, schema validate |
 | Over-built code | `lean` skill and `repo-audit` | Lines removed, checks pass |
 | Risky permissions or secrets | Owner only: explain the risk and the exact edit | Owner applies |
@@ -31,4 +32,4 @@ Each boost: trigger (what the audit found), action, verification. Apply only app
 ## Skills and plugins: copy or recommend?
 
 - Bundle skill the project will always want (for example `deslop`, `task-log`): it is already available through the Overseer plugin. Copy into `.claude/skills/` only if the owner wants the project to work without the plugin.
-- Upstream plugin (hallmark, taste-skill, claude-seo, ponytail, astryx, hairline): give the install command from [catalog.md](catalog.md). Never install for the owner.
+- Upstream plugin (hallmark, taste-skill, impeccable, ui-ux-pro-max, claude-seo, ponytail, astryx, hairline): give the install command from [catalog.md](catalog.md). Never install for the owner.

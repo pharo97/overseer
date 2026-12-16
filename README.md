@@ -25,7 +25,7 @@ You might have an idea and an empty folder. You might have a repo you downloaded
 1. **Reads everything.** Your files, your setup, your installed agents and skills, your code. A real scanner, not guesses.
 2. **Asks you a few plain questions.** What you are building, who it is for, what "it works" means to you, and how hands-on you want to be.
 3. **Sends out its scouts.** Several agents at once audit your setup, map the code, and research what your project depends on (that payment API, that framework version, that rule in your industry) from primary sources.
-4. **Writes the plan.** A plain-language project brief, phases that each end in something you can see, architecture decisions, diagrams, a task log, and a list of the few things only you can do. You approve it once.
+4. **Writes the plan.** A plain-language project brief, phases that each end in something you can see, architecture decisions, diagrams, a task log, and a list of the few things only you can do. If it has screens, a design direction too: you pick from two or three, and it becomes the `DESIGN.md` every agent builds from. You approve it once.
 5. **Builds your team.** Custom agents for *your* project, made from 25 specialist templates and filled with your stack, your folders and your rules. Plus a judge that checks the work and a researcher that looks things up.
 6. **Builds the thing.** Card by card: a spec with a real pass/fail check, the right agent builds it, a fresh agent cleans it up, the judge decides. Every finished card is logged and saved as an undo point.
 7. **Shows you.** At the end of each phase you get something to click, plus a founder briefing: where we are, what is done, what is next, what it needs from you.
@@ -77,6 +77,12 @@ Every card and phase gate runs as a saved workflow in `team/runs/`: which step, 
 
 On arrival it builds a project map (`team/PROJECT-MAP.md`): your real commands, routes, database tables, environment variable names (never values), CI and deploy targets, and who owns what. Every agent it briefs starts from the map instead of rediscovering your codebase, and the map rebuilds itself only when files change.
 
+### It knows what good looks like
+
+Apps built by AI tend to look the same: purple gradients, three identical feature cards, an emoji for every icon. For anything with screens, the Overseer settles the look during planning, not card by card. It gives every screen a job (persuade, operate, read, or experience), sets how bold, how animated and how dense it should be, offers you two or three directions, and writes your pick to `DESIGN.md` in the open format other design tools also read. Then every UI card has to pass a floor check that fails the card on things like missing focus styles, no reduced-motion fallback, or hard-coded colours, and every UI phase gets a scored design audit at the gate.
+
+Want to go deeper? The Overseer has vetted two design toolkits and will recommend them when your project needs them: **ui-ux-pro-max** for choosing a direction, **Impeccable** for critique and polish. It tells you exactly what each one installs (Impeccable adds hooks on every edit) before you decide.
+
 ### What you end up with
 
 ```
@@ -92,7 +98,9 @@ team/
   ERD.mermaid          your database, drawn from the real schema
   directives/          one spec per card, with a pass/fail check
   knowledge/           researched facts, with sources
+  tools/ui_check.py    the floor check UI cards must pass (UI projects)
 .claude/agents/        your custom agent team
+PRODUCT.md, DESIGN.md  who it is for and how it looks (UI projects)
 AGENTS.md, CLAUDE.md   lean instructions every agent reads
 ```
 
@@ -168,7 +176,7 @@ flowchart TB
             P1["Plan: blueprint, directive,<br/>task-log, build-loop, research"]
             P2["Review: thermos, interrogate,<br/>code-review, verify-this"]
             P3["Clean: deslop, unslop, lean,<br/>repo-audit, encode-lesson, principles"]
-            P4["Craft: ui-floor, testing, debugging,<br/>spec-writing, release-checklist, game-dev-loop"]
+            P4["Craft: design-direction, ui-floor, testing,<br/>debugging, spec-writing, release-checklist, game-dev-loop"]
             P5["Grow: scout, grow"]
             P6["Prove and run: agent-eval, workflow"]
         end
@@ -177,6 +185,7 @@ flowchart TB
             T2["flow.py workflows"]
             T3["evalkit.py evals"]
             T4["playbook.py memory"]
+            T5["ui_check.py floor check"]
         end
         TP["25 agent templates<br/>loaded only when forged"]
         subgraph HK["Hooks"]
@@ -308,6 +317,7 @@ Templates are not loaded until the Overseer forges them into your project, so 25
 | `task-log` | An append-only log every agent writes. One run, one entry |
 | `build-loop` | Plan → build → de-sloppify → judge, with risk weights, retry caps and safe parallel lanes |
 | `research` | Find knowledge gaps, research primary sources, write cited notes |
+| `design-direction` | For anything with screens: a mode per screen, three dials, two or three directions to pick from, written to `PRODUCT.md` and `DESIGN.md` in the open DESIGN.md format |
 | `workflow` | Saved, resumable multi-agent workflows: dependencies, conditions, retries, loop-backs, owner gates, verify-gated steps, per-agent stats |
 | `agent-eval` | Eval cases with fixed checks, pass@k and pass^k, before and after verdicts for every agent change |
 
@@ -315,7 +325,7 @@ Templates are not loaded until the Overseer forges them into your project, so 25
 `thermos` (security and quality reviewers in parallel), `interrogate` (three reviewers, one judgment), `code-review`, `verify-this` (baseline vs treatment, verdict), `show-me-your-work` (decision ledger), and the `judge` agent that never grades its own homework.
 
 ### Clean code
-`deslop`, `unslop`, `lean`, `repo-audit`, `shortcut-ledger`, `encode-lesson`, `principles` (20 engineering principles, loaded only when relevant), `architect`, `debugging`, `testing`, `spec-writing`, `release-checklist`, `game-dev-loop`, `ui-floor`.
+`deslop`, `unslop`, `lean`, `repo-audit`, `shortcut-ledger`, `encode-lesson`, `principles` (20 engineering principles, loaded only when relevant), `architect`, `debugging`, `testing`, `spec-writing`, `release-checklist`, `game-dev-loop`, `ui-floor` (with `ui_check.py`, a read-only floor checker that fails a card, and a scored UI audit).
 
 ### Loops that stop
 `seer-loop` plus a Stop hook: capped (max 50), session-scoped, exits only on an exact promise you can't fake past a real check, and fails open if anything breaks.
@@ -332,6 +342,8 @@ The Overseer recommends these when your project needs them. It never installs th
 | Plugin | For |
 |---|---|
 | [hallmark](https://github.com/Nutlope/hallmark) | Art-directed pages that don't look generated |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Design critique, audit and polish commands with a compiled anti-pattern detector (build and review). [Vetting record](docs/vetting/impeccable.md) |
+| [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Searchable styles, palettes, font pairings and stack rules for picking a direction (planning). [Vetting record](docs/vetting/ui-ux-pro-max.md) |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) | Frontend taste and anti-template rules |
 | [claude-seo](https://github.com/AgriciDaniel/claude-seo) | Deep SEO audits |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Lean-code ladder and debt ledger |
@@ -363,6 +375,8 @@ The Overseer exists because of these repos. They are some of my favorites, they 
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Teaches agents to write the smallest change that fully solves the problem | The lean ladder, the repo audit format, and the `shortcut:` debt ledger |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | Makes AI-built pages look designed instead of generated | The non-negotiable UI floor and the floor, reflex and finish quality gates |
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Gives frontends actual taste | The "never do this" list for generated websites |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus | Design fluency for agents, with a real detector behind it | Screen modes, refine or redesign, the extra reflexes in `ui-floor`, and the scored, report-only UI audit |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | A huge, searchable library of design decisions | Design dials, product-type reasoning, master plus per-page overrides, and the priority order for UI rules |
 | [meta/astryx](https://github.com/meta/astryx) | A design system built for agents to use | The instruction pattern: one canonical `AGENTS.md`, a thin `CLAUDE.md`, rules that live next to the code |
 | [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) | The deepest SEO toolkit for Claude Code | The audit areas behind the `seo-specialist` agent |
 | [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) | Beautiful pointer-reactive line illustrations | Recommended by the Overseer whenever a project wants that look |

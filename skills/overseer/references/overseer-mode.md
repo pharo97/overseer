@@ -37,6 +37,7 @@ Use AskUserQuestion. Put your recommendation first and label it "(Recommended)".
 | Deadline | When do you want version one? | no rush; within a week; within a month; a specific date |
 | Accounts | Which do you already have? (multi-select) | GitHub; Vercel; Supabase; Stripe; Apple or Google developer |
 | Platform | Where should people use it? | web browser (Recommended); phone app; desktop; game |
+| Look and feel (UI only) | How should it look and feel? | propose two or three directions for me to pick (Recommended); I have a site I want it to feel like; I have a brand or design system already |
 
 Never ask more than eight questions in total before showing a plan. Assume and say so for the rest.
 

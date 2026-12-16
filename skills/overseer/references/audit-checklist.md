@@ -63,7 +63,8 @@ Use the scanner's signals, then read samples.
 - [ ] Leftover `console.log`, debug code, commented-out blocks.
 - [ ] Slop: chatty comments, defensive code on trusted paths, one-caller wrappers. Sample two recent files with the `deslop` lens.
 - [ ] Security basics: secrets in code, raw SQL with string building, missing auth checks on routes, `dangerouslySetInnerHTML`. Escalate anything real to `thermos`.
-- [ ] UI projects: sample one screen against the `ui-floor` skill.
+- [ ] UI projects: sample one screen against the `ui-floor` skill, and run `ui_check.py scan` over the UI source (its Floor count is evidence for the grade).
+- [ ] UI projects: a root `DESIGN.md` exists, or the gap is a finding that recommends `design-direction`.
 
 ## 8. Knowledge gaps
 

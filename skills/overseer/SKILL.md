@@ -51,13 +51,14 @@ Interview with the AskUserQuestion tool: at most two rounds of up to four questi
 2. What "version one works" looks like to them.
 3. How hands-on they want to be: **Autopilot** (you run it, stop at gates), **Guided** (stop after each piece of work), **Teach me** (guided, plus plain explanations of what happened and why).
 4. Constraints: money they are willing to spend on services, deadline, accounts they already have.
+5. Projects with a user interface only: how it should feel (let you propose directions, a reference site, or an existing brand). The `design-direction` skill turns the answer into options in Stage 4.
 
 ## Stage 3. Recon (parallel)
 
 In one message, dispatch the read-only agents the situation needs (you run the team: subagents cannot start other agents):
 - `overseer` auditors, one per area, when code or a Claude setup exists.
 - An Explore agent to explain what the existing code does, for Download and Half-built. Brief it with `team/PROJECT-MAP.md` so it spends its turns on behaviour, not on finding files.
-- `scout` agents, one per tooling need: skills, plugins, MCP servers or libraries that would make this project easier, vetted before they are recommended (the `scout` skill).
+- `scout` agents, one per tooling need: skills, plugins, MCP servers or libraries that would make this project easier, vetted before they are recommended (the `scout` skill). Design toolkits (ui-ux-pro-max for planning, Impeccable for build and review) only when the project has a real UI need; start from their vetting records in the catalog instead of re-vetting the same commit, and say which phase each would serve.
 - `researcher` agents, one per knowledge gap: the domain, each external API or service, the competitors or reference products, a framework version newer than you can trust from memory. The `research` skill's gaps mode finds them.
 
 You keep the judgment. Merge their findings into what you know.
@@ -67,8 +68,9 @@ You keep the judgment. Merge their findings into what you know.
 Write, in plain language:
 - `team/PROJECT-BRIEF.md`: goal, users, version-one scope, out of scope, the stack and why (sensible defaults, existing choices win), risks, what the owner must provide.
 - The planning pack from the `blueprint` skill: `team/BUILD-PLAN.md` (decisions, gaps, path ownership), `team/PHASES.md` (Phase 0 setup, then small phases that each end in something the owner can see), architecture decisions and Mermaid diagrams, `team/OWNER-INPUTS.md` (accounts and keys only they can create, with step-by-step instructions), `team/TASK_LOG.md`.
+- Projects with a user interface: `PRODUCT.md` and `DESIGN.md` at the root from the `design-direction` skill (a mode for every screen, the dials, tokens, anti-references). The owner picks the direction in the same approval. These two files sit outside `team/` because design tools read them there.
 
-Then show one screen: what you understood, the phases, the team you will create, what you need from them. Ask: **approve, change something, or stop**. Nothing outside `team/` and `.overseer/` changes before they approve.
+Then show one screen: what you understood, the phases, the team you will create, the design direction (UI projects), what you need from them. Ask: **approve, change something, or stop**. Nothing outside `team/`, `.overseer/` and, for UI projects, a new `PRODUCT.md` and `DESIGN.md` changes before they approve. An existing `PRODUCT.md` or `DESIGN.md` is never overwritten: propose the change as a diff in the plan.
 
 ## Stage 5. Set up the team
 
@@ -76,7 +78,7 @@ After approval:
 1. **Safety net first.** No git? Run `git init` and commit what exists as "Before the Overseer". Existing repo with uncommitted work? Ask before committing it. Every later step is undoable.
 2. Instructions: lean `AGENTS.md` and a thin `CLAUDE.md` (from the plugin's `starter/`), plus path-scoped `.claude/rules/` for the stack. Never overwrite the owner's files: merge, and show the diff.
 3. Forge three to seven agents tailored to this project (`forge`), plus the plugin's `judge` and `researcher`. Upgrade useful existing agents instead of duplicating them.
-4. `team/LOOP.md` from the `build-loop` skill with the weights and caps filled in.
+4. `team/LOOP.md` from the `build-loop` skill with the weights and caps filled in. UI projects: copy the plugin's `skills/ui-floor/scripts/ui_check.py` to `team/tools/ui_check.py` so UI acceptance scripts and CI can run the floor check.
 5. Gitignore `.overseer/`, `.claude/overseer/`, `.env*`, `.claude/settings.local.json`.
 6. Rerun the scanner; fix what it flags. Commit: "Overseer setup".
 
@@ -96,7 +98,7 @@ How often you report depends on their autonomy setting. Autopilot reports at gat
 ## Stage 7. Phase gate
 
 At the end of each phase (as a `phase-gate` run of the `workflow` skill):
-1. Run the QA gate: full checks, the `qa-engineer` or `judge` over the phase, and `thermos` for anything touching auth, money or personal data.
+1. Run the QA gate: full checks, the `qa-engineer` or `judge` over the phase, `thermos` for anything touching auth, money or personal data, and for a phase that shipped UI the `ui-floor` audit (five areas scored 0 to 4, report only) with screenshots at four widths.
 2. Show them the result: the command to run it, the URL, or screenshots. Something they can see, not a test count.
 3. Founder briefing (format in [references/overseer-mode.md](references/overseer-mode.md)).
 4. If any agent was changed this phase and has eval cases, confirm with `agent-eval compare` that it did not regress; revert the agent if it did.

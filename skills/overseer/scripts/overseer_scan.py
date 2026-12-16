@@ -36,8 +36,9 @@ SCRIPT_RISK = {
     "pipes a download into a shell": re.compile(r"(curl|wget)[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b"),
     "reads credentials": re.compile(r"[.]ssh/|id_[r]sa|id_[e]d25519|[.]aws/[c]redentials|find-generic-[p]assword|[.]netrc\b|key[c]hain", re.I),
     "decodes and runs code": re.compile(r"base64\s+(-d|--decode)[^\n]*\|\s*(ba|z)?sh|eval\s*\(\s*(atob|Buffer\.from)|exec\(\s*base64", re.I),
-    "sends data to a raw IP": re.compile(r"https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}"),
+    "sends data to a raw IP": re.compile(r"https?://(?!127\.|0\.0\.0\.0\b)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}"),
 }
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]*$|[._-](test|spec)\.[a-z]+$")
 RISKY_PERMS = re.compile(r"^(Bash\(\*\)|Bash\(rm[ :]|Bash\(sudo|Bash\(git push|Bash\(curl[^)]*\|\s*sh|\*)")
 STACK_SIGNALS = {
     "next": "nextjs", "react": "react", "vue": "vue", "svelte": "svelte", "@angular/core": "angular",
@@ -98,9 +99,11 @@ def security_issues(text, folder=None):
         for script in folder.rglob("*"):
             if script.is_file() and script.suffix in {".sh", ".bash", ".py", ".js", ".mjs", ".ts", ".rb"}:
                 body = read(script, 200_000)
+                where = rel(script, folder).replace("\\", "/")
+                note = " (in a test file: read it in context)" if TEST_FILE.search(where) else ""
                 for label, pat in SCRIPT_RISK.items():
                     if pat.search(body):
-                        found.append(f"SECURITY: {script.name} {label}")
+                        found.append(f"SECURITY: {script.name} {label}{note}")
     return found
 
 
