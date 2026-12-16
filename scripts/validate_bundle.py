@@ -53,7 +53,12 @@ for p in sorted((ROOT / "skills").glob("*/SKILL.md")):
         errors.append(f"{rel}: no frontmatter"); continue
     if data.get("name") != p.parent.name:
         errors.append(f"{rel}: name '{data.get('name')}' != folder")
+    # Agent Skills spec (agentskills.io), so the skill also loads in Codex and other hosts.
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", data.get("name", "")) or len(data.get("name", "")) > 64:
+        errors.append(f"{rel}: name breaks the Agent Skills spec (lowercase, hyphens, max 64)")
     desc = data.get("description", "")
+    if len(desc) > 1024:
+        errors.append(f"{rel}: description over 1024 characters (Agent Skills spec)")
     if len(desc) < 80:
         errors.append(f"{rel}: description too short")
     if not re.search(r"\bUse (when|whenever|for|before|after|to|on|at)\b", desc):
@@ -108,10 +113,21 @@ for script in list(ROOT.glob("hooks/*.sh")) + list(ROOT.glob("skills/*/scripts/*
     if not os.access(script, os.X_OK):
         errors.append(f"{script.relative_to(ROOT)}: not executable")
 
+# Repository hygiene, after ECC's CI validators: no personal paths, no hidden Unicode.
+HIDDEN = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
+PERSONAL = re.compile(r"/(Users|home)/(?!runner\b|<|\$|\{)[A-Za-z0-9._-]+/|C:\\Users\\[A-Za-z0-9._-]+")
+TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".yml", ".yaml", ".txt", ".mermaid"}
 for p in ROOT.rglob("*"):
-    if p.is_file() and p.suffix in {".md", ".json", ".sh", ".py"} and ".git" not in p.parts:
-        if chr(0x2014) in p.read_text(encoding="utf-8", errors="ignore"):
-            warnings.append(f"{p.relative_to(ROOT)}: contains an em dash")
+    if not p.is_file() or p.suffix not in TEXT_SUFFIXES or ".git" in p.parts or "__pycache__" in p.parts:
+        continue
+    rel = p.relative_to(ROOT)
+    text = p.read_text(encoding="utf-8", errors="ignore")
+    if chr(0x2014) in text:
+        warnings.append(f"{rel}: contains an em dash")
+    if HIDDEN.search(text) and not rel.parts[0] == "tests":
+        errors.append(f"{rel}: hidden Unicode characters")
+    if PERSONAL.search(text) and not rel.parts[0] == "tests":
+        errors.append(f"{rel}: personal path ({PERSONAL.search(text).group(0)})")
 
 print(f"skills={len(skill_names)} agents={len(agent_names)} templates={len(templates)}")
 for w in warnings:
