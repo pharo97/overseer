@@ -99,8 +99,9 @@ At the end of each phase:
 1. Run the QA gate: full checks, the `qa-engineer` or `judge` over the phase, and `thermos` for anything touching auth, money or personal data.
 2. Show them the result: the command to run it, the URL, or screenshots. Something they can see, not a test count.
 3. Founder briefing (format in [references/overseer-mode.md](references/overseer-mode.md)).
-4. Retro with the `grow` skill: fix each lesson where it lives, and propose any lesson or agent template worth keeping for future projects (the owner approves before anything is saved outside the project).
-5. Refresh the next phase's cards from what was learned. Ask to continue.
+4. If any agent was changed this phase and has eval cases, confirm with `agent-eval compare` that it did not regress; revert the agent if it did.
+5. Retro with the `grow` skill: fix each lesson where it lives, and propose any lesson or agent template worth keeping for future projects (the owner approves before anything is saved outside the project).
+6. Refresh the next phase's cards from what was learned. Ask to continue.
 
 ## Learning and growing
 

@@ -45,7 +45,7 @@ Count it as a pattern only when it happened at least twice, or once with serious
 ## 2. Fix where it lives
 
 Route every lesson to the strongest place it can live (the `encode-lesson` ladder: type, constraint, lint, test, hook, helper, rule file, instruction line):
-- An agent keeps making the same mistake: edit that agent's decision framework or must-not list. Show the diff.
+- An agent keeps making the same mistake: turn the mistake into a regression eval case, then edit that agent's decision framework or must-not list and keep the edit only if `agent-eval compare` says IMPROVED. Show the diff and the verdict.
 - No one owns a problem that keeps appearing: forge a new agent (`/overseer forge`).
 - A missing fact caused it: `research`, then point the agents at the knowledge file.
 - A tool would have prevented it: `scout`.

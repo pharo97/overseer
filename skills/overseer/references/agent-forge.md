@@ -26,7 +26,18 @@ For each role:
 4. Set `model` by the work: opus for architecture and deep review, sonnet by default, haiku for narrow high-volume tasks.
 5. Check: no `{{` left, valid color, name matches the filename, under about 200 lines.
 
-Then run the scanner again to confirm the new agents pass.
+6. Use native agent fields where they help (Claude Code; other harnesses ignore them):
+   - `memory: project` for builders and reviewers that should remember the project's patterns across sessions (stored in `.claude/agent-memory/<name>/`, committed). Never on read-only auditors or the `judge`: enabling memory gives the agent Write and Edit.
+   - `isolation: worktree` for builders that run in parallel lanes, so two writers never share a checkout.
+   - `maxTurns` (for example 40) on builders in autopilot, so a confused run stops and comes back partial.
+   - `skills:` to preload the one or two skills the role always needs (for example `testing` for a test engineer).
+   - `disallowedTools` to remove what the role must never use (for example `Bash(git push *)` takes Bash away entirely, so prefer the must-not list for fine-grained rules).
+
+Then run the scanner again to confirm the new agents pass. Give every forged builder at least one regression eval case from its contract (`agent-eval`), so later upgrades have a baseline.
+
+## Fewer, better agents
+
+Before adding an agent, check whether an existing one can take the job with one more owned path or one more decision rule. Create a new agent only when the job needs different tools, a different model, or paths no current agent owns. Merge two agents when their owned paths overlap or the router keeps picking the wrong one. Retire an agent with no runs in the task log for two phases (move the file to `team/retired-agents/`, never delete). Every create, merge and retire goes in the task log with the reason.
 
 ## Beyond the templates
 
