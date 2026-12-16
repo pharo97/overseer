@@ -29,6 +29,12 @@ COMMAND_RULES = [
     (r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b", "runs a script straight from the internet"),
     (r"\bsudo\b", "uses sudo"),
     (r"\bstripe\s+\w+.*--live\b|\bsk_live_", "touches live payments"),
+    (r"\bdbt\s+(run|build|seed|snapshot|run-operation)\b[^\n]*(--target|-t)\s*[=\s]\s*['\"]?(prod|production|prd|live)\b", "writes to the production warehouse with dbt"),
+    (r"\bdbt\s+(run|build|seed)\b[^\n]*--full-refresh\b", "rebuilds tables from scratch (dbt --full-refresh)"),
+    (r"\bbq\s+(rm|cp\s+-f|load\s+--replace)\b|\bbq\s+query\b[^\n]*--replace\b", "deletes or overwrites BigQuery data"),
+    (r"\b(gsutil|gcloud\s+storage)\s+(-m\s+)?rm\b|\baws\s+s3\s+(rm|rb)\b|\baz\s+storage\s+(blob|container)\s+delete", "deletes files in cloud storage"),
+    (r"\bairflow\s+(dags\s+(trigger|backfill|delete)|db\s+(reset|clean)|tasks\s+clear)\b", "runs or resets live Airflow work"),
+    (r"(?i)\b(update\s+\w[\w.]*\s+set\b(?![^;]*\bwhere\b)|merge\s+into\b|create\s+or\s+replace\s+table\b|insert\s+overwrite\b)", "changes table data in place"),
 ]
 READERS = re.compile(r"(?:^|[\s;&|(])(?:cat|less|more|head|tail|bat|grep|source|\.)\s+([^|;&]*)")
 TEMPLATE_SUFFIXES = (".example", ".sample", ".template")

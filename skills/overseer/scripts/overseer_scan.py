@@ -36,8 +36,9 @@ SCRIPT_RISK = {
     "pipes a download into a shell": re.compile(r"(curl|wget)[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b"),
     "reads credentials": re.compile(r"[.]ssh/|id_[r]sa|id_[e]d25519|[.]aws/[c]redentials|find-generic-[p]assword|[.]netrc\b|key[c]hain", re.I),
     "decodes and runs code": re.compile(r"base64\s+(-d|--decode)[^\n]*\|\s*(ba|z)?sh|eval\s*\(\s*(atob|Buffer\.from)|exec\(\s*base64", re.I),
-    "sends data to a raw IP": re.compile(r"https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}"),
+    "sends data to a raw IP": re.compile(r"https?://(?!127\.|0\.0\.0\.0\b)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}"),
 }
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]*$|[._-](test|spec)\.[a-z]+$")
 RISKY_PERMS = re.compile(r"^(Bash\(\*\)|Bash\(rm[ :]|Bash\(sudo|Bash\(git push|Bash\(curl[^)]*\|\s*sh|\*)")
 STACK_SIGNALS = {
     "next": "nextjs", "react": "react", "vue": "vue", "svelte": "svelte", "@angular/core": "angular",
@@ -54,7 +55,19 @@ STACK_SIGNALS = {
     "django": "django", "fastapi": "fastapi", "flask": "flask", "torch": "pytorch",
     "sqlalchemy": "sqlalchemy", "celery": "celery", "pandas": "data", "dbt-core": "dbt",
     "anthropic": "anthropic-sdk", "langgraph": "langgraph", "pydantic": "pydantic",
+    "polars": "data", "numpy": "data", "duckdb": "duckdb", "pyspark": "spark", "dbt-snowflake": "dbt",
+    "dbt-bigquery": "dbt", "dbt-postgres": "dbt", "dbt-databricks": "dbt", "dbt-duckdb": "dbt", "dbt-redshift": "dbt",
+    "apache-airflow": "airflow", "dagster": "dagster", "prefect": "prefect", "great-expectations": "data-quality",
+    "great_expectations": "data-quality", "pandera": "data-quality", "soda-core": "data-quality", "sqlmesh": "sqlmesh",
+    "dlt": "dlt", "snowflake-connector-python": "snowflake", "snowflake-snowpark-python": "snowflake",
+    "google-cloud-bigquery": "bigquery", "databricks-sdk": "databricks", "databricks-sql-connector": "databricks",
+    "psycopg2": "postgres", "psycopg": "postgres", "sqlfluff": "sqlfluff", "jupyter": "notebooks",
+    "jupyterlab": "notebooks", "notebook": "notebooks", "scikit-learn": "ml", "statsmodels": "stats", "scipy": "stats",
+    "matplotlib": "charts", "seaborn": "charts", "plotly": "charts", "streamlit": "data-app", "dash": "data-app",
+    "evidence": "data-app", "@evidence-dev/evidence": "data-app",
 }
+DATA_TAGS = {"data", "duckdb", "spark", "dbt", "airflow", "dagster", "prefect", "data-quality", "sqlmesh", "dlt",
+             "snowflake", "bigquery", "databricks", "notebooks", "stats", "data-app", "warehouse-profile", "looker"}
 
 
 def read(path, limit=400_000):
@@ -98,9 +111,11 @@ def security_issues(text, folder=None):
         for script in folder.rglob("*"):
             if script.is_file() and script.suffix in {".sh", ".bash", ".py", ".js", ".mjs", ".ts", ".rb"}:
                 body = read(script, 200_000)
+                where = rel(script, folder).replace("\\", "/")
+                note = " (in a test file: read it in context)" if TEST_FILE.search(where) else ""
                 for label, pat in SCRIPT_RISK.items():
                     if pat.search(body):
-                        found.append(f"SECURITY: {script.name} {label}")
+                        found.append(f"SECURITY: {script.name} {label}{note}")
     return found
 
 
@@ -294,7 +309,37 @@ def detect_stack(root):
         stack.add("github-actions")
     if any(root.glob("**/migrations/*.sql")) if (root / "supabase").is_dir() or (root / "migrations").is_dir() or (root / "db").is_dir() else False:
         stack.add("sql-migrations")
+    stack.update(detect_data(root, manifests))
     return sorted(stack), manifests
+
+
+def detect_data(root, manifests):
+    """Data and analytics signals from files, not only dependencies. Never reads warehouse profiles."""
+    tags = set()
+    for f in [root / "dbt_project.yml"] + sorted(root.glob("*/dbt_project.yml")):
+        if f.is_file():
+            tags.add("dbt")
+            manifests.append(rel(f, root))
+    markers = {"airflow": ["dags", "airflow.cfg"], "dagster": ["workspace.yaml", "dagster.yaml"],
+               "prefect": ["prefect.yaml"], "data-quality": ["great_expectations", "gx", "soda"],
+               "sqlmesh": ["sqlmesh.yaml"],
+               "dlt": [".dlt"], "looker": ["manifest.lkml"], "data-app": ["evidence.config.yaml"]}
+    for tag, names in markers.items():
+        if any((root / n).exists() for n in names):
+            tags.add(tag)
+    if list(root.glob("*.lkml")) or list(root.glob("views/*.lkml")):
+        tags.add("looker")
+    if (root / "profiles.yml").exists() or (root / ".dbt" / "profiles.yml").exists() or list(root.glob("*/profiles.yml")):
+        tags.add("warehouse-profile")
+    notebooks = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+        notebooks += sum(1 for n in filenames if n.endswith(".ipynb"))
+        if notebooks:
+            break
+    if notebooks:
+        tags.add("notebooks")
+    return tags
 
 
 def scan_code(root, max_files):

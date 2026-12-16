@@ -1,6 +1,6 @@
 ---
 name: workflow
-description: "Run multi-agent work as persistent, version-controlled workflows: steps with agents, dependencies, conditions, retries, loop-backs, machine verification and owner gates, with state saved after every step so any session can resume. Ships card, phase-gate, agent-upgrade and recon workflows; writes Mermaid graphs and per-agent stats. Use when running cards or phase gates in Overseer Mode, resuming interrupted work, designing a repeatable multi-agent process, or asking which agent fails most."
+description: "Run multi-agent work as persistent, version-controlled workflows: steps with agents, dependencies, conditions, retries, loop-backs, machine verification and owner gates, with state saved after every step so any session can resume. Ships card, analysis, phase-gate, agent-upgrade and recon workflows; writes Mermaid graphs and per-agent stats. Use when running cards or phase gates in Overseer Mode, resuming interrupted work, designing a repeatable multi-agent process, or asking which agent fails most."
 argument-hint: "[start <workflow> | next <run> | status | stats | new <name>]"
 ---
 
@@ -17,6 +17,7 @@ FLOW="python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/workflow/scripts/flow.py"
 | Workflow | Steps | Use |
 |---|---|---|
 | `card` | directive, build, cleanup, judge, security (if `sensitive`), owner-review (unless `autonomy=autopilot`), log | Every build card (the `build-loop` shape) |
+| `analysis` | question, directive, analyse (retries 2), judge (loops back to analyse), owner-review (gate unless autopilot), log | Every analysis card (`analysis-loop`) |
 | `phase-gate` | qa, security, agent-regressions, demo (owner gate), retro, next-phase (owner gate) | End of every phase |
 | `agent-upgrade` | cases, baseline, change (owner gate), candidate, compare (loops back to change), log | Any agent edit with evidence (`agent-eval`) |
 | `recon` | scan and map, then audit, explore, scout, research in parallel, then synthesize | Overseer Mode stage 3 |

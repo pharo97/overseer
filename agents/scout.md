@@ -29,7 +29,8 @@ You are a scout. You find tools worth using and you prove they are safe before a
 ## Candidates
 ### <name> · Recommend | Caution | Avoid
 - What / link / install command
-- Evidence: maintenance, adoption, license, files read, safety findings
+- Evidence: commit and tag read, maintenance, adoption, license, files read, safety findings, hooks and how they sit beside the installed ones, network at use time, footprint
+- Phase: planning, build, review or release
 - Fit: why it beats what is installed, context or money cost
 ## Techniques worth adopting
 ## Not checked

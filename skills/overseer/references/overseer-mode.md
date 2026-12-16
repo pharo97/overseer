@@ -20,6 +20,16 @@ The detail behind the stages in the skill.
 - `bless` findings feed the plan: the worst slop, missing tests and risky settings become Phase 0 or Phase 1 cards.
 - Do not rewrite what works. Small, verified steps.
 
+### Data (pipelines, dbt, notebooks, analyses)
+Combines with any situation above. Data work is mostly questions and contracts, not features.
+- **Safety first.** Find out which target is dev and which is production before anything runs. Agents only ever use dev or CI targets; production runs, full refreshes, backfills, deletes and overwrites go to the owner (the guard hook asks). Never read `profiles.yml`, `.env` or key files.
+- **Map before you touch.** The project map lists dbt models by layer, sources, tests, DAGs and notebooks. Recon traces lineage and finds the models with no tests on their grain and the numbers nobody can reproduce.
+- **Phase 0 for an existing data project:** the project builds and tests on dev; every mart has `unique` and `not_null` on its grain; notebooks pass `nb_check.py`; a `team/knowledge/metrics.md` names the key metrics and where each is defined. No new models until that holds.
+- **Phases for analysis work** end in an answer the owner can act on (a readout, a dashboard number, a decision memo), not in code. One question per card.
+- **Phases for pipeline work** end in a table someone downstream can trust: tested, reconciled, documented, with freshness checks.
+- **Forge:** `data-engineer` for pipelines and models, `data-analyst` for questions and reports; `database-architect` only for an application database.
+- **Cost and privacy** are owner decisions: metered warehouses get a budget in the brief, and personal data stays aggregated everywhere outside the warehouse.
+
 ### Structured (already has a plan pack)
 - Read `team/` and resume. Check that the task log matches the code (`git log`). Fix drift before building.
 
@@ -37,6 +47,10 @@ Use AskUserQuestion. Put your recommendation first and label it "(Recommended)".
 | Deadline | When do you want version one? | no rush; within a week; within a month; a specific date |
 | Accounts | Which do you already have? (multi-select) | GitHub; Vercel; Supabase; Stripe; Apple or Google developer |
 | Platform | Where should people use it? | web browser (Recommended); phone app; desktop; game |
+| Data: environments (data only) | Where does the data live, and is there a safe place to try things? | a dev target or schema separate from production (Recommended); only production, so read-only queries; local files or DuckDB only |
+| Data: audience (data only) | Who uses the numbers, and for what? | me, to decide something; my team, in a recurring report or dashboard; customers or finance, so it must be exact |
+| Data: sensitivity (data only) | Does the data include personal information (names, emails, payments, health)? | yes, keep it aggregated outside the warehouse (Recommended if unsure); no, it is business or public data |
+| Look and feel (UI only) | How should it look and feel? | propose two or three directions for me to pick (Recommended); I have a site I want it to feel like; I have a brand or design system already |
 
 Never ask more than eight questions in total before showing a plan. Assume and say so for the rest.
 

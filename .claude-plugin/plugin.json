@@ -1,6 +1,6 @@
 {
   "name": "overseer",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "description": "Overseer Mode takes over a project like a senior founding team: plans it, staffs it with tailored agents, and builds it phase by phase with an independent judge. Also audits and grades any Claude Code setup and fixes loops, slop and missing verification.",
   "author": {
     "name": "pharo97"
@@ -18,6 +18,9 @@
     "code-review",
     "verification",
     "loops",
-    "starter-kit"
+    "starter-kit",
+    "data-engineering",
+    "analytics",
+    "dbt"
   ]
 }

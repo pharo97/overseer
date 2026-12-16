@@ -27,10 +27,26 @@ If you like a piece of the Overseer, go star the repo it came from.
 | [github/spec-kit](https://github.com/github/spec-kit) | MIT | A consistency pass between spec, plan and tasks | `docs/evolution/` roadmap |
 | [Agent Skills spec](https://github.com/agentskills/agentskills) | Apache-2.0 | Name and description rules that make skills portable | `scripts/validate_bundle.py` |
 
+## Ideas adapted in v1.4 (rewritten, no code copied)
+
+Both projects were vetted against exact commits before anything was taken; the records are in `docs/vetting/`. They stay recommended, not bundled (ADR 0005).
+
+| Project | License | Idea | Where it lives here |
+|---|---|---|---|
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable), Paul Bakaus | Apache-2.0 | Surface modes (persuade, operate, read, experience) that scale ambition; refine keeps the identity, redesign replaces it; `PRODUCT.md` beside `DESIGN.md`; reflexes such as gradient text, side-stripe borders, hard offset shadows, glass by default, the hero-metric template, section numbers, monospace as costume and theme by habit; a report-only audit scored 0 to 4 in five areas; waivers that need a reason | `skills/design-direction`, `skills/ui-floor`, `skills/overseer/templates/agents/design-engineer.md` |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), Next Level Builder | MIT | Product-type reasoning into a direction; variance, motion and density dials; a master design file with per-page overrides; a priority order for UI rules; never assume a stack | `skills/design-direction`, `skills/ui-floor` |
+| [google-labs-code/design.md](https://github.com/google-labs-code/design.md) | Apache-2.0 | The open `DESIGN.md` format (token frontmatter and section order) and its linter, used as written, so Overseer and other design tools share one file | `skills/design-direction` |
+
+`skills/ui-floor/scripts/ui_check.py` is original: a standard-library pattern checker for the UI floor, not a port of Impeccable's detector.
+
+## Data work in v1.5
+
+`analysis-loop`, `data-checks`, `data_check.py`, `nb_check.py` and the `data-analyst` template are original. They follow widely shared practice: dbt's test types (`unique`, `not_null`, `accepted_values`, `relationships`), layer names (staging, intermediate, marts) and source freshness from [dbt-labs/dbt-core](https://github.com/dbt-labs/dbt-core) (Apache-2.0), and the analyst's usual checks for grain, join fan-out, reconciliation and Simpson's paradox. Recommended, not bundled, after vetting (`docs/vetting/data-tools.md`): [Anthropic's data plugin](https://github.com/anthropics/knowledge-work-plugins) (Apache-2.0), [dbt-mcp](https://github.com/dbt-labs/dbt-mcp) (Apache-2.0), [SQLFluff](https://github.com/sqlfluff/sqlfluff) (MIT) and [nbstripout](https://github.com/kynan/nbstripout) (MIT).
+
 Recommended rather than built (see `docs/evolution/REPOSITORY-RESEARCH.md`): oraios/serena for symbol-level code intelligence, dagger/container-use for isolated lanes with services, mem0, letta and graphiti when a knowledge base outgrows files, Langfuse for production AI tracing.
 
 The specialist agent templates in `skills/overseer/templates/agents/` started from a community agent pack and were rewritten to the Overseer's standards: valid Claude Code frontmatter, a project-context block the Overseer fills in, and verification gates.
 
 ## Recommended, not bundled
 
-hallmark, taste-skill, claude-seo, hairline and astryx are full plugins with their own scripts, linters, themes and browser checks. Copying them in would give you stale forks. The Overseer recommends the real thing when your project needs it. The install commands are in `skills/overseer/references/catalog.md`.
+hallmark, taste-skill, Impeccable, ui-ux-pro-max, claude-seo, hairline and astryx are full plugins with their own scripts, linters, themes and browser checks. Copying them in would give you stale forks. The Overseer recommends the real thing when your project needs it. The install commands are in `skills/overseer/references/catalog.md`.
