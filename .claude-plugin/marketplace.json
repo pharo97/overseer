@@ -7,7 +7,7 @@
       "name": "overseer",
       "source": "./",
       "description": "Audit, grade and upgrade a project's Claude Code agents, skills, plugins, hooks and loops.",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   ]
 }

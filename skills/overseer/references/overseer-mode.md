@@ -1,0 +1,82 @@
+# Overseer Mode playbook
+
+The detail behind the stages in the skill.
+
+## Situations
+
+### Idea (empty folder, or only notes)
+- Stage 2 matters most. Turn the idea into one sentence, a target user, and the single action that proves version one works.
+- Pick a boring, well-supported stack unless they already chose one. Web app default: Next.js, TypeScript, Tailwind, a managed Postgres (Supabase or Neon), managed auth, Vercel. Explain each choice in one line.
+- Phase 0 scaffolds the project and a "hello world" they can open. Phase 1 is the smallest version of the core action, end to end.
+
+### Download (someone else's repo)
+- Before anything runs: a safety read. Check install scripts (`postinstall`, `prepare`), shell scripts, hooks in `.claude/`, unknown binaries, and dependencies with typos of popular names. Report anything odd; run nothing until it is cleared.
+- Explore agent: what it does, how to run it, how it is structured, what state it is in (tests passing? last commit?).
+- Ask what they want from it: use as is, adapt it, or learn from it. The plan is about their goal, not the original author's.
+- Check the license before they ship anything built on it.
+
+### Half-built (their own code, no structure)
+- Stabilize first. Phase 0 is: git with a safety commit, the app runs, secrets out of the code and gitignored, a smoke test for the core action, lint and typecheck wired. No new features until it is stable.
+- `bless` findings feed the plan: the worst slop, missing tests and risky settings become Phase 0 or Phase 1 cards.
+- Do not rewrite what works. Small, verified steps.
+
+### Structured (already has a plan pack)
+- Read `team/` and resume. Check that the task log matches the code (`git log`). Fix drift before building.
+
+## Question bank (pick what the files do not answer)
+
+Use AskUserQuestion. Put your recommendation first and label it "(Recommended)".
+
+| Topic | Question | Options |
+|---|---|---|
+| Goal | What are you building, in one sentence? | free text via Other; offer two guesses from the files |
+| User | Who is it for first? | just me; friends or a small group; paying customers; my team at work |
+| Version one | What would make you say "it works"? | two or three concrete outcomes drawn from the goal |
+| Autonomy | How hands-on do you want to be? | Autopilot (Recommended); Guided; Teach me |
+| Money | Monthly budget for services? | free tiers only (Recommended for a first version); up to about $25; whatever it needs, ask me each time |
+| Deadline | When do you want version one? | no rush; within a week; within a month; a specific date |
+| Accounts | Which do you already have? (multi-select) | GitHub; Vercel; Supabase; Stripe; Apple or Google developer |
+| Platform | Where should people use it? | web browser (Recommended); phone app; desktop; game |
+
+Never ask more than eight questions in total before showing a plan. Assume and say so for the rest.
+
+## Recon dispatch
+
+Brief each agent with the goal in one sentence, the files to read, and what to return. Examples:
+- `overseer` auditor: "Audit area: agents and skills. Scan output: `.overseer/scan.json`. Return findings with evidence, a suggested grade, and knowledge gaps."
+- Explore: "Map this codebase for someone who will adapt it to <goal>: entry points, data model, how to run it, test status, what is unfinished."
+- `researcher`: "Question: <what the project must know>. Feeds decision: <which>. Write `team/knowledge/<topic>.md` with sources."
+
+## Phase design
+
+- Each phase ends in something the owner can see and try.
+- Three to eight cards per phase. A card is one owner, one directive, one acceptance command, about one sitting of work.
+- Risky things early (the external API nobody has tested, the payment flow), polish late.
+- Mark each card's weight (Full, Normal, Light) per the `build-loop` skill. Auth, money, personal data and anything showing prices are Full.
+
+## Founder briefing
+
+Used for `/overseer status`, at every phase gate, and when stopping for the session.
+
+```
+## Where we are
+Phase <n> of <total>: <name>. <done>/<total> cards done. <one-line health: on track / blocked / waiting on you>
+
+## Done since last time
+- <outcome in plain words> (verified by <how>)
+
+## Next
+- <the next one to three things>
+
+## Need from you
+- <decision, account, key or approval>, or "Nothing. I can keep going."
+
+## Watch out
+- <risk in one line>, or nothing
+```
+
+## Session hygiene
+
+- Every session ends with `team/OVERSEER.md` updated and a task log entry, so the next one resumes cleanly.
+- Long autopilot runs: stop after eight cards or the phase gate, whichever comes first, and give the briefing.
+- If the owner asks for something unrelated mid-build, do it, log it, then return to the card.

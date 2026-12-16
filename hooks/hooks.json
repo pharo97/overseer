@@ -1,12 +1,23 @@
 {
-  "description": "Overseer bounded-loop: continues a capped loop started with the bounded-loop skill. Inactive unless .claude/overseer/loop.md exists.",
+  "description": "Overseer: resumes Overseer Mode at session start when team/OVERSEER.md is active, and continues a capped seer loop when .claude/overseer/loop.md exists. Both are silent otherwise.",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/overseer-session-start.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/bounded-loop-stop.sh",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/seer-loop-stop.sh",
             "timeout": 10
           }
         ]

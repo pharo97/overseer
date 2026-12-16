@@ -27,7 +27,7 @@ A loop without a cap, a checkable exit and an independent judge is a slot machin
 
 ## Fix
 
-- Replace an uncapped Ralph-style hook with the bundle's `bounded-loop` skill (session-claimed, capped, exact promise).
+- Replace an uncapped Ralph-style hook with the bundle's `seer-loop` skill (session-claimed, capped, exact promise).
 - Move "done" from the agent's self-report to an acceptance command run by the `judge` agent.
 - For building many cards, use the `build-loop` skill instead of a raw loop.
 - Scheduled agents: limit to maintenance (checks, dependency review, research refresh), never unattended feature builds or deploys.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Overseer bounded-loop Stop hook. Mechanism adapted from poteto/plugins ralph-loop (MIT).
+# Overseer seer-loop Stop hook. Mechanism adapted from poteto/plugins ralph-loop (MIT).
 # Fails open: any problem (no jq, no state, corrupt state, another session's loop) lets the session stop.
 set -u
 command -v jq >/dev/null 2>&1 || exit 0

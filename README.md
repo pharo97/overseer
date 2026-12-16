@@ -4,21 +4,85 @@
 
 Then you started a project, and now you honestly have no idea what is installed, which skills actually fire, why there are three frontend agents, or whether that loop you set up at 2 a.m. is still running.
 
-**Call in the Overseer to review, assess and bless you.**
+**Call in the Overseer to review, assess and bless you. Then let it take over.**
 
-The Overseer is a massive fusion of some of the best Claude Code repos out there, packaged and redesigned for the average Claude user. One plugin. One command. It looks at everything you have, tells you the truth, and then makes it better.
+The Overseer is a massive fusion of some of the best Claude Code repos out there, packaged and redesigned for the average Claude user. It is built for vibe coders, founders and non-technical builders who want to ship like a senior team without first learning how a senior team works.
 
 ```
 /overseer
 ```
 
+One command. The Overseer takes over.
+
 ---
 
-## What it does
+## Overseer Mode
 
-**1. Sees everything.** A real scanner (not vibes) inventories your project: `CLAUDE.md` and `AGENTS.md`, every agent, skill, command, hook, plugin, MCP server and loop, your stack, your plan files, and the state of your code. It flags broken frontmatter, invalid agent colors, skills that can never trigger, bloated agents, risky permissions, uncapped loops and duplicate names.
+You might have an idea and an empty folder. You might have a repo you downloaded from GitHub. You might have a half-built app held together by vibes. Run `/overseer` and it:
 
-**2. Judges honestly.** Every area gets a grade with evidence. Then you get your blessing tier:
+1. **Reads everything.** Your files, your setup, your installed agents and skills, your code. A real scanner, not guesses.
+2. **Asks you a few plain questions.** What you are building, who it is for, what "it works" means to you, and how hands-on you want to be.
+3. **Sends out its scouts.** Several agents at once audit your setup, map the code, and research what your project depends on (that payment API, that framework version, that rule in your industry) from primary sources.
+4. **Writes the plan.** A plain-language project brief, phases that each end in something you can see, architecture decisions, diagrams, a task log, and a list of the few things only you can do. You approve it once.
+5. **Builds your team.** Custom agents for *your* project, made from 25 specialist templates and filled with your stack, your folders and your rules. Plus a judge that checks the work and a researcher that looks things up.
+6. **Builds the thing.** Card by card: a spec with a real pass/fail check, the right agent builds it, a fresh agent cleans it up, the judge decides. Every finished card is logged and saved as an undo point.
+7. **Shows you.** At the end of each phase you get something to click, plus a founder briefing: where we are, what is done, what is next, what it needs from you.
+
+Close your laptop, come back tomorrow, and it picks up where it left off.
+
+### You choose how hands-on
+
+| Setting | What happens |
+|---|---|
+| **Autopilot** | It runs the phase and reports at the gate |
+| **Guided** | It stops after every piece of work |
+| **Teach me** | Guided, plus a plain explanation of what just happened and why it matters |
+
+### It always asks you first
+
+Spending money or creating accounts. Your secrets (you paste keys yourself, never into chat). Deploying, publishing or pushing. Deleting anything of yours. Changing a decision you locked. Anything touching real users or real payments.
+
+### What you end up with
+
+```
+team/
+  PROJECT-BRIEF.md     the one-pager: what, for whom, version one, stack, costs
+  OVERSEER.md          where the Overseer is, so any session can resume
+  BUILD-PLAN.md        decisions, open questions, who owns which folders
+  PHASES.md            phases and cards, each with a gate you approve
+  TASK_LOG.md          what is actually done, one entry per agent run
+  LOOP.md              how the team builds and checks work
+  OWNER-INPUTS.md      the accounts and keys only you can create, step by step
+  architecture/        decisions and Mermaid diagrams
+  ERD.mermaid          your database, drawn from the real schema
+  directives/          one spec per card, with a pass/fail check
+  knowledge/           researched facts, with sources
+.claude/agents/        your custom agent team
+AGENTS.md, CLAUDE.md   lean instructions every agent reads
+```
+
+---
+
+## Just want the tools?
+
+Already know what you are doing? Every piece works on its own.
+
+| Command | What happens |
+|---|---|
+| `/overseer status` | Founder briefing |
+| `/overseer pause` | Stop steering new sessions; `/overseer` resumes |
+| `/overseer bless` | Audit and grade your setup, no takeover |
+| `/overseer scan` | Fast inventory and flags |
+| `/overseer boost` | Apply the fixes you approved from a bless |
+| `/overseer forge database-architect fullstack-engineer` | Custom agents for this project |
+| `/overseer loops` | Find and fix every agent loop |
+| `/overseer gaps` | Find and research what the project is missing |
+| `/overseer plan` | Just the planning pack |
+| `/seer-loop "fix all type errors" --max 10` | A capped loop that keeps going until a real check passes |
+
+### Get blessed
+
+`/overseer bless` grades your setup with evidence and gives you a tier:
 
 | Tier | Meaning |
 |---|---|
@@ -27,18 +91,6 @@ The Overseer is a massive fusion of some of the best Claude Code repos out there
 | **Promising** | Good bones, scattered setup. |
 | **Wandering** | You collected a lot and wired little of it. |
 | **Lost in the Scroll** | No judgment, just a plan. |
-
-**3. Finds what you don't know.** Building on Stripe, a maps API, a tax rule, a framework version newer than the model's memory? The Overseer spots the knowledge gaps and sends researchers to read the primary sources, then writes cited notes into `team/knowledge/` so every agent stops guessing.
-
-**4. Magic Boosts.** With your OK (never without it), it:
-- fixes runaway and self-grading loops
-- deslops your code and your prose
-- turns repeated mistakes into lint rules, tests and hooks
-- forges **custom agents for your project** from 25 specialist templates, filled with your real stack, paths and rules
-- tells you exactly which skills and plugins your project needs, with the install commands
-- sets up a plan before the build, so the next agent does not start from zero
-
-It is read-only until you approve the boost plan. It never deletes your stuff, never touches your secrets, never installs plugins behind your back.
 
 ---
 
@@ -55,30 +107,14 @@ Then, in any project:
 /overseer
 ```
 
-No plugin system? Clone the repo and run `./install.sh --user` (skills and agents into `~/.claude`) or `./install.sh --project path/to/project` (the starter kit). Add `--dry-run` first if you like.
-
----
-
-## Commands
-
-| Command | What happens |
-|---|---|
-| `/overseer` | Full blessing: scan, inspect, grade, research gaps, report, boost plan |
-| `/overseer scan` | Fast inventory and flags |
-| `/overseer boost` | Apply the boosts you approved |
-| `/overseer forge database-architect fullstack-engineer` | Custom agents for this project |
-| `/overseer loops` | Find and fix every agent loop |
-| `/overseer gaps` | Find and research what the project is missing |
-| `/overseer plan` | Plan before building (the blueprint pack) |
-
-Reports land in `.overseer/report.md`. Add `.overseer/` to your `.gitignore`.
+No plugin system? Clone the repo and run `./install.sh --user` (skills and agents into `~/.claude`) or `./install.sh --project path/to/project` (the starter kit). Add `--dry-run` first if you like. Overseer Mode's resume hook and the seer loop need the plugin install.
 
 ---
 
 ## What's inside
 
 ### The Overseer
-`overseer` skill and auditor agent, `scripts/overseer_scan.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **25 agent templates**:
+`overseer` skill with Overseer Mode and a session hook that resumes it, the auditor agent, `scripts/overseer_scan.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **25 agent templates**:
 
 engineering-orchestrator, database-architect, fullstack-engineer, cicd-engineer, ticketing-engineer, saas-architect, mobile-engineer, security-engineer, qa-engineer, ai-engineer, data-engineer, code-reviewer, product-manager, vibe-coding-mentor, game-designer, unity-engineer, unreal-engineer, godot-engineer, web-game-engineer, multiplayer-engineer, technical-artist, design-engineer, seo-specialist, performance-engineer, technical-writer.
 
@@ -100,7 +136,7 @@ Templates are not loaded until the Overseer forges them into your project, so 25
 `deslop`, `unslop`, `lean`, `repo-audit`, `shortcut-ledger`, `encode-lesson`, `principles` (20 engineering principles, loaded only when relevant), `architect`, `debugging`, `testing`, `spec-writing`, `release-checklist`, `game-dev-loop`, `ui-floor`.
 
 ### Loops that stop
-`bounded-loop` plus a Stop hook: capped (max 50), session-scoped, exits only on an exact promise you can't fake past a real check, and fails open if anything breaks.
+`seer-loop` plus a Stop hook: capped (max 50), session-scoped, exits only on an exact promise you can't fake past a real check, and fails open if anything breaks.
 
 ### Starter kit
 A thin `CLAUDE.md`, an `AGENTS.md` skeleton, and path-scoped rules (honest types, exhaustive switches, no inline imports, verify before done).

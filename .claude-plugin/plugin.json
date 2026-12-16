@@ -1,10 +1,23 @@
 {
   "name": "overseer",
-  "version": "1.0.0",
-  "description": "Audits a project's Claude Code setup (CLAUDE.md, agents, skills, plugins, hooks, loops), grades it, then upgrades it: fixes broken loops, removes AI slop, installs review and verification gates, and builds project-specific specialist agents.",
-  "author": { "name": "pharo97" },
+  "version": "1.1.0",
+  "description": "Overseer Mode takes over a project like a senior founding team: plans it, staffs it with tailored agents, and builds it phase by phase with an independent judge. Also audits and grades any Claude Code setup and fixes loops, slop and missing verification.",
+  "author": {
+    "name": "pharo97"
+  },
   "homepage": "https://github.com/pharo97/overseer",
   "repository": "https://github.com/pharo97/overseer",
   "license": "MIT",
-  "keywords": ["audit", "agents", "skills", "code-review", "deslop", "verification", "loops", "starter-kit"]
+  "keywords": [
+    "overseer",
+    "vibe-coding",
+    "planning",
+    "agents",
+    "skills",
+    "audit",
+    "code-review",
+    "verification",
+    "loops",
+    "starter-kit"
+  ]
 }

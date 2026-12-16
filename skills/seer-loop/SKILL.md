@@ -1,13 +1,13 @@
 ---
-name: bounded-loop
-description: "Start a capped, self-repeating work loop: a Stop hook feeds the same task back after every turn until a completion promise is genuinely true or the iteration cap is hit. Use for mechanical, test-gated sweeps (type-error burn-down, lint fixes, migrations, failing test suites) when the user asks for a loop, ralph loop, or \"keep going until the tests pass\"."
+name: seer-loop
+description: "Start a capped, self-repeating work loop: a Stop hook feeds the same task back after every turn until a completion promise is genuinely true or the iteration cap is hit. Use for mechanical, test-gated sweeps (type-error burn-down, lint fixes, migrations, failing test suites) when the user asks for a loop, seer loop, ralph loop, or \"keep going until the tests pass\"."
 disable-model-invocation: true
 argument-hint: "\"<task>\" [--max N] [--promise TEXT]"
 ---
 
 <!-- Mechanism adapted from poteto/plugins ralph-loop (MIT). Ported to Claude Code's Stop hook. -->
 
-# Bounded loop
+# Seer loop
 
 A loop is worth it only when all four hold. Check them first and say which fails if any does:
 1. The task repeats in the same shape.
@@ -38,7 +38,7 @@ A loop is worth it only when all four hold. Check them first and say which fails
 
 3. Make sure `.claude/overseer/` is gitignored. Confirm the loop is active (task, cap, promise, check), then start working.
 
-The plugin's Stop hook (`hooks/bounded-loop-stop.sh`) claims the loop for the first session that stops, increments the counter, and feeds the prompt back with an `[Overseer loop iteration N/M]` header. It ends the loop when your last message contains the exact promise, when the cap is reached, or when the state file is corrupt.
+The plugin's Stop hook (`hooks/seer-loop-stop.sh`) claims the loop for the first session that stops, increments the counter, and feeds the prompt back with an `[Overseer loop iteration N/M]` header. It ends the loop when your last message contains the exact promise, when the cap is reached, or when the state file is corrupt.
 
 ## Rules inside the loop
 

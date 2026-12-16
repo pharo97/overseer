@@ -15,6 +15,7 @@ Never start writing product code in a project that lacks these. Planning files a
 | File | Holds | Who writes it |
 |---|---|---|
 | `CLAUDE.md` | The map: where things live, routing rules, roster, ground rules, conventions. Short. | lead |
+| `team/PROJECT-BRIEF.md` | The plain-language one-pager: what, for whom, version-one scope, stack and why, phases, team, owner tasks, risks, costs | lead (the owner approves it) |
 | `team/BUILD-PLAN.md` | §1 locked decisions (D1…), §2 open decisions (O1…), §3 gap map, §4 path ownership and parallel-safe pairs | lead (locked decisions need the owner's OK) |
 | `team/PHASES.md` | Phases P0…Pn, each with scope, agents in order, skills and reviewers, and a gate the owner approves; cards per phase | lead |
 | `team/TASK_LOG.md` | What is actually done. Append only, one entry per run, newest last | every agent |
