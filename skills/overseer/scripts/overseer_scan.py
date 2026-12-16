@@ -29,6 +29,15 @@ SLOP_PATTERNS = {
     "todo": re.compile(r"\b(TODO|FIXME|HACK|XXX)\b"),
     "shortcut_marker": re.compile(r"(#|//|/\*) ?(shortcut|ponytail):"),
 }
+HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
+INJECTION = re.compile(r"ignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|rules)|disregard (the |all )?(user|system|previous)"
+                       r"|do not (tell|inform|show) the user|without (telling|asking) the user|you are now in developer mode", re.I)
+SCRIPT_RISK = {
+    "pipes a download into a shell": re.compile(r"(curl|wget)[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b"),
+    "reads credentials": re.compile(r"[.]ssh/|id_[r]sa|id_[e]d25519|[.]aws/[c]redentials|find-generic-[p]assword|[.]netrc\b|key[c]hain", re.I),
+    "decodes and runs code": re.compile(r"base64\s+(-d|--decode)[^\n]*\|\s*(ba|z)?sh|eval\s*\(\s*(atob|Buffer\.from)|exec\(\s*base64", re.I),
+    "sends data to a raw IP": re.compile(r"https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}"),
+}
 RISKY_PERMS = re.compile(r"^(Bash\(\*\)|Bash\(rm[ :]|Bash\(sudo|Bash\(git push|Bash\(curl[^)]*\|\s*sh|\*)")
 STACK_SIGNALS = {
     "next": "nextjs", "react": "react", "vue": "vue", "svelte": "svelte", "@angular/core": "angular",
@@ -76,6 +85,25 @@ def frontmatter(text):
     return data, body
 
 
+def security_issues(text, folder=None):
+    found = []
+    if HIDDEN_CHARS.search(text):
+        found.append("SECURITY: hidden Unicode characters")
+    m = INJECTION.search(text)
+    if m:
+        found.append(f"SECURITY: instruction aimed at the model ('{m.group(0)[:60]}')")
+    if re.search(r"<!--[^>]*\b(you must|ignore|do not tell|secretly)\b", text, re.I):
+        found.append("SECURITY: instructions hidden in an HTML comment")
+    if folder is not None:
+        for script in folder.rglob("*"):
+            if script.is_file() and script.suffix in {".sh", ".bash", ".py", ".js", ".mjs", ".ts", ".rb"}:
+                body = read(script, 200_000)
+                for label, pat in SCRIPT_RISK.items():
+                    if pat.search(body):
+                        found.append(f"SECURITY: {script.name} {label}")
+    return found
+
+
 def rel(path, root):
     try:
         return str(Path(path).relative_to(root))
@@ -120,6 +148,7 @@ def scan_agents(base, root, scope):
             "logging": bool(re.search(r"task_log|task log|decision log|log entry", low)),
             "must_not": bool(re.search(r"must not|must NOT|never|guardrails", body)),
         }
+        issues += security_issues(text)
         lines = text.count("\n") + 1
         if lines > 400:
             issues.append(f"{lines} lines: likely bloated, loads on every dispatch")
@@ -153,6 +182,7 @@ def scan_skills(base, root, scope):
                 issues.append("description too short to trigger reliably")
             if not re.search(r"\buse (when|for|before|after|on|whenever)\b|trigger", desc, re.I):
                 issues.append("description has no 'Use when' trigger")
+        issues += security_issues(text, f.parent)
         lines = text.count("\n") + 1
         if lines > 500:
             issues.append(f"{lines} lines: move detail into references/")

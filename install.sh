@@ -6,6 +6,8 @@
 #
 #   ./install.sh --user              copy skills and agents into ~/.claude (no Stop hook)
 #   ./install.sh --project <dir>     add the starter kit (CLAUDE.md, AGENTS.md, rules, gitignore lines)
+#   ./install.sh --codex             install the skills for OpenAI Codex, for you (~/.agents/skills)
+#   ./install.sh --codex-project <dir>  install the skills for Codex in one repo (<dir>/.agents/skills)
 #   add --force to overwrite existing files, --dry-run to only print what would happen
 set -euo pipefail
 
@@ -15,14 +17,16 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --user) MODE=user ;;
     --project) MODE=project; TARGET="${2:-}"; shift ;;
+    --codex) MODE=codex ;;
+    --codex-project) MODE=codex; TARGET="${2:-}"; shift ;;
     --force) FORCE=1 ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
 done
-[ -n "$MODE" ] || { sed -n '2,10p' "$0"; exit 2; }
+[ -n "$MODE" ] || { sed -n '2,12p' "$0"; exit 2; }
 
 copied=0 skipped=0
 place() { # src dest
@@ -34,7 +38,29 @@ place() { # src dest
   copied=$((copied + 1))
 }
 
-if [ "$MODE" = user ]; then
+install_codex() { # skills dir
+  for d in "$HERE"/skills/*/; do
+    name="$(basename "$d")"
+    [ "$name" = seer-loop ] && continue   # needs Claude Code's Stop hook
+    place "${d%/}" "$1/$name"
+  done
+  # Codex has no agent files: the Overseer plays these roles itself, one at a time.
+  for f in "$HERE"/agents/*.md; do
+    place "$f" "$1/overseer/roles/$(basename "$f")"
+  done
+}
+
+if [ "$MODE" = codex ]; then
+  if [ -n "$TARGET" ]; then
+    [ -d "$TARGET" ] || { echo "--codex-project needs an existing directory" >&2; exit 2; }
+    install_codex "$(cd "$TARGET" && pwd)/.agents/skills"
+  else
+    install_codex "$HOME/.agents/skills"
+  fi
+  echo
+  echo "In Codex, run \$overseer to start Overseer Mode (or /skills to browse)."
+  echo "Codex reads AGENTS.md natively; add the starter kit with: ./install.sh --project <dir>"
+elif [ "$MODE" = user ]; then
   DEST="$HOME/.claude"
   for d in "$HERE"/skills/*/; do
     name="$(basename "$d")"

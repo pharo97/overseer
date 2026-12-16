@@ -46,7 +46,7 @@ Output a ranked gap list: topic, why the project needs it (file evidence), the r
 - <claims that need a primary source>
 ```
 
-7. **Route the result:** a finding that settles an open decision becomes a recommendation in BUILD-PLAN §2 for the owner; a rule the code must follow goes to the `encode-lesson` skill; a new specialist need goes to `/overseer forge`.
+7. **Route the result:** a tool, skill or repo worth using goes to the `scout` skill for vetting; a finding that settles an open decision becomes a recommendation in BUILD-PLAN §2 for the owner; a rule the code must follow goes to the `encode-lesson` skill; a new specialist need goes to `/overseer forge`.
 
 ## Safety
 

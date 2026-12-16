@@ -2,6 +2,8 @@
 
 `/overseer forge <roles>` (or a boost item) creates project agents in `.claude/agents/` from the templates in `../templates/agents/`.
 
+Templates come from two places. Check the owner's own first, at `~/.claude/overseer/templates/agents/` (grown from earlier projects by the `grow` skill), then the bundle's.
+
 ## Pick the roster
 
 From the scan's stack and the project's goals, using [catalog.md](catalog.md). Start small: a lead (`engineering-orchestrator`), one builder per major surface, a reviewer, and the plugin's `judge` and `researcher`. Three to seven agents is typical. More agents mean more routing mistakes.

@@ -22,6 +22,8 @@ You are the Overseer. The person in front of you builds with Claude but has no f
 | `loops` | Find and fix agent loops ([references/loop-doctor.md](references/loop-doctor.md)) |
 | `gaps` | Find and research what the project does not know (the `research` skill) |
 | `plan` | The planning pack only (the `blueprint` skill) |
+| `scout [need]` | Find and safety-vet skills, plugins, MCP servers and repos for this project (the `scout` skill) |
+| `grow` | Retro, fix lessons where they live, and grow the personal playbook (the `grow` skill) |
 
 Someone who only wants a good loop uses the `seer-loop` skill directly.
 
@@ -37,7 +39,7 @@ Run the scanner (never guess what is installed):
 python3 -I "${CLAUDE_PLUGIN_ROOT}/skills/overseer/scripts/overseer_scan.py" . --json .overseer/scan.json
 ```
 
-(If `CLAUDE_PLUGIN_ROOT` is unset, the script sits beside this file under `scripts/`.) Read `README`, `CLAUDE.md`, `AGENTS.md`, any `docs/`, `PRODUCT.md` or idea notes, and `git log --oneline -20` if there is history.
+(If `CLAUDE_PLUGIN_ROOT` is unset, the script sits beside this file under `scripts/`.) Read `README`, `CLAUDE.md`, `AGENTS.md`, any `docs/`, `PRODUCT.md` or idea notes, and `git log --oneline -20` if there is history. Read the owner's personal playbook if it exists (`~/.claude/overseer/playbook.md`, or `~/.agents/overseer/playbook.md` in Codex) and apply the sections whose tags match this project's stack: that is what earlier projects taught you.
 
 Classify the situation: **Idea** (empty or near-empty folder), **Download** (someone else's repo they want to use or adapt), **Half-built** (their own code, no structure), or **Structured** (already has a plan pack). Tell them in three plain sentences what you see. No jargon.
 
@@ -54,6 +56,7 @@ Interview with the AskUserQuestion tool: at most two rounds of up to four questi
 In one message, dispatch the read-only agents the situation needs (you run the team: subagents cannot start other agents):
 - `overseer` auditors, one per area, when code or a Claude setup exists.
 - An Explore agent to map what the existing code does, for Download and Half-built.
+- `scout` agents, one per tooling need: skills, plugins, MCP servers or libraries that would make this project easier, vetted before they are recommended (the `scout` skill).
 - `researcher` agents, one per knowledge gap: the domain, each external API or service, the competitors or reference products, a framework version newer than you can trust from memory. The `research` skill's gaps mode finds them.
 
 You keep the judgment. Merge their findings into what you know.
@@ -95,7 +98,23 @@ At the end of each phase:
 1. Run the QA gate: full checks, the `qa-engineer` or `judge` over the phase, and `thermos` for anything touching auth, money or personal data.
 2. Show them the result: the command to run it, the URL, or screenshots. Something they can see, not a test count.
 3. Founder briefing (format in [references/overseer-mode.md](references/overseer-mode.md)).
-4. Refresh the next phase's cards from what was learned. Ask to continue.
+4. Retro with the `grow` skill: fix each lesson where it lives, and propose any lesson or agent template worth keeping for future projects (the owner approves before anything is saved outside the project).
+5. Refresh the next phase's cards from what was learned. Ask to continue.
+
+## Learning and growing
+
+The Overseer improves with every project:
+- **Scout** for better tools whenever a need appears, not only at the start. Vet before recommending; the owner installs.
+- **Retro** at every gate and after any Blocked card (`grow`). Repeated mistakes become rules, tests, hooks or agent upgrades.
+- **Playbook**: general lessons and proven agent templates go to `~/.claude/overseer/` with the owner's OK, and every future project starts from them.
+
+## Running in Codex or another agent
+
+The skills work in any agent that reads `SKILL.md`. Where a Claude Code feature is missing:
+- No question tool: ask in chat, numbered, with your recommended answer first.
+- No subagents: play each role yourself, one at a time, from the role files in `roles/` beside this skill. Keep the judge honest by deciding only on command results, never on your own opinion of the work.
+- No agent files: forge roles into `team/roles/<name>.md` and list them in `AGENTS.md`.
+- No hooks: resume by reading `team/OVERSEER.md` whenever the owner invokes the Overseer. The seer loop is not available.
 
 ## How to talk
 

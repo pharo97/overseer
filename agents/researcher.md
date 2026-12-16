@@ -35,7 +35,7 @@ You are a researcher. You find out how things really are, and you cite it. Follo
 ```
 
 ## 5. Relevant skills
-`research` (method), `unslop` (the write-up).
+`research` (method), `scout` (when the answer is a tool to adopt), `unslop` (the write-up).
 
 ## 6. Logging requirement
 If `team/TASK_LOG.md` exists, append one entry before finishing (the `task-log` skill).

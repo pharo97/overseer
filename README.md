@@ -32,6 +32,25 @@ You might have an idea and an empty folder. You might have a repo you downloaded
 
 Close your laptop, come back tomorrow, and it picks up where it left off.
 
+### It learns and grows
+
+The Overseer gets better with every project, the way a senior team does.
+
+- **Scouts for better tools.** When your project needs something (payments, maps, testing, design polish), it searches for skills, plugins, MCP servers and repos that already solve it. Then it **vets every one before recommending it**: it reads the code without running it, hunts for hidden instructions and credential theft, and checks the license and whether anyone still maintains it. You get a short, honest recommendation and the install command. You decide what gets installed.
+- **Runs a retro at every phase gate.** It reads what went wrong in the task log and the judge's reports, and fixes the cause where it lives: a lint rule, a test, a sharper agent, a new teammate.
+- **Remembers across projects (with your OK).** Lessons that would help any project with the same stack, plus agent templates that proved themselves, go into your personal playbook. The next project starts smarter. Nothing private ever goes in.
+
+```mermaid
+flowchart LR
+    B["Build a phase"] --> R["Retro<br/>what went wrong and why"]
+    R --> F["Fix it in this project<br/>rule, test, hook, agent upgrade"]
+    R --> S["Scout a tool<br/>vetted before it is recommended"]
+    R --> P["Your playbook<br/>lessons and agent templates"]
+    P -. "next project starts here" .-> N["Next project"]
+    F --> B
+    S --> B
+```
+
 ### You choose how hands-on
 
 | Setting | What happens |
@@ -129,12 +148,14 @@ flowchart TB
             A3["researcher"]
             A4["thermo security reviewer"]
             A5["thermo quality reviewer"]
+            A6["scout"]
         end
         subgraph SK["Skills"]
             P1["Plan: blueprint, directive,<br/>task-log, build-loop, research"]
             P2["Review: thermos, interrogate,<br/>code-review, verify-this"]
             P3["Clean: deslop, unslop, lean,<br/>repo-audit, encode-lesson, principles"]
             P4["Craft: ui-floor, testing, debugging,<br/>spec-writing, release-checklist, game-dev-loop"]
+            P5["Grow: scout, grow"]
         end
         TP["25 agent templates<br/>loaded only when forged"]
         subgraph HK["Hooks"]
@@ -190,6 +211,8 @@ Already know what you are doing? Every piece works on its own.
 | `/overseer loops` | Find and fix every agent loop |
 | `/overseer gaps` | Find and research what the project is missing |
 | `/overseer plan` | Just the planning pack |
+| `/overseer scout payments` | Find and safety-vet tools for a need, or `scout vet <repo-url>` before you trust one |
+| `/overseer grow` | Retro, fixes, and your cross-project playbook |
 | `/seer-loop "fix all type errors" --max 10` | A capped loop that keeps going until a real check passes |
 
 ### Get blessed
@@ -219,6 +242,18 @@ Then, in any project:
 /overseer
 ```
 
+### Codex
+
+The skills follow the open agent skills standard, so they run in OpenAI Codex too. Clone the repo, then:
+
+```bash
+./install.sh --codex
+```
+
+That installs them for you in `~/.agents/skills`. Use `./install.sh --codex-project path/to/repo` to install into one repo instead. Start with `$overseer` in Codex. Codex has no subagents or hooks, so the Overseer plays each role itself one at a time and resumes from `team/OVERSEER.md` when you call it. The seer loop is Claude Code only.
+
+### Manual install
+
 No plugin system? Clone the repo and run `./install.sh --user` (skills and agents into `~/.claude`) or `./install.sh --project path/to/project` (the starter kit). Add `--dry-run` first if you like. Overseer Mode's resume hook and the seer loop need the plugin install.
 
 ---
@@ -226,7 +261,7 @@ No plugin system? Clone the repo and run `./install.sh --user` (skills and agent
 ## What's inside
 
 ### The Overseer
-`overseer` skill with Overseer Mode and a session hook that resumes it, the auditor agent, `scripts/overseer_scan.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **25 agent templates**:
+`overseer` skill with Overseer Mode and a session hook that resumes it, the auditor and scout agents, the `scout` and `grow` skills, `scripts/overseer_scan.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **25 agent templates**:
 
 engineering-orchestrator, database-architect, fullstack-engineer, cicd-engineer, ticketing-engineer, saas-architect, mobile-engineer, security-engineer, qa-engineer, ai-engineer, data-engineer, code-reviewer, product-manager, vibe-coding-mentor, game-designer, unity-engineer, unreal-engineer, godot-engineer, web-game-engineer, multiplayer-engineer, technical-artist, design-engineer, seo-specialist, performance-engineer, technical-writer.
 

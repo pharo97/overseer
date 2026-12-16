@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- **Learn and grow.** `scout` skill and agent: find skills, plugins, MCP servers, repos and techniques for a project need and safety-vet each one (scripts, hooks, hidden instructions, license, maintenance) before recommending it; results in `team/knowledge/toolbox.md`. `grow` skill: phase retros, lessons fixed where they live, and an opt-in personal playbook and agent templates in `~/.claude/overseer/` that future projects start from.
+- Overseer Mode reads the playbook on arrival, scouts during recon, and runs a retro at every gate.
+- Scanner flags hidden Unicode, injected instructions, and skill scripts that pipe downloads into a shell, read credentials, or call raw IPs.
+- Codex support: `./install.sh --codex` and `--codex-project`, with role files for agent-less runs.
+
 ## 1.1.0
 
 - **Overseer Mode**: `/overseer` now takes over a project end to end: arrive, understand (plain-English interview), recon (parallel audit, code-mapping and research agents), plan (one approval), set up the team, build card by card with an independent judge, phase gates with founder briefings.

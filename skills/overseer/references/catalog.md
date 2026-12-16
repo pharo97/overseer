@@ -1,5 +1,7 @@
 # Catalog
 
+A starting map. The `scout` skill extends it per project, and vetted finds are recorded in `team/knowledge/toolbox.md`.
+
 Map what the scan finds to what the project should get. **Bundle** items ship with this plugin. **Upstream** items are other people's plugins: give the owner the install command; never install them yourself.
 
 ## By project signal
