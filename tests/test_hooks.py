@@ -83,6 +83,12 @@ class SessionHookTest(TempDirCase):
         self.assertIn("stage: build, phase: P1, card: P1-03, autonomy: guided", out)
         self.assertIn("Building the form.", out)
 
+    def test_mentions_project_map_when_present(self):
+        write(self.tmp / "team/OVERSEER.md", "---\nmode: active\nstage: build\n---\n")
+        self.assertNotIn("Project map", self.fire().stdout)
+        write(self.tmp / "team/PROJECT-MAP.md", "# Project map\n")
+        self.assertIn("Project map: team/PROJECT-MAP.md", self.fire().stdout)
+
     def test_paused_is_silent(self):
         write(self.tmp / "team/OVERSEER.md", "---\nmode: paused\n---\n")
         self.assertEqual(self.fire().stdout, "")

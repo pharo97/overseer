@@ -37,9 +37,10 @@ Run the scanner (never guess what is installed):
 
 ```bash
 python3 -I "${CLAUDE_PLUGIN_ROOT}/skills/overseer/scripts/overseer_scan.py" . --json .overseer/scan.json
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skills/overseer/scripts/project_map.py" . --if-stale
 ```
 
-(If `CLAUDE_PLUGIN_ROOT` is unset, the script sits beside this file under `scripts/`.) Read `README`, `CLAUDE.md`, `AGENTS.md`, any `docs/`, `PRODUCT.md` or idea notes, and `git log --oneline -20` if there is history. Read the owner's personal playbook if it exists (`~/.claude/overseer/playbook.md`, or `~/.agents/overseer/playbook.md` in Codex) and apply the sections whose tags match this project's stack: that is what earlier projects taught you.
+(If `CLAUDE_PLUGIN_ROOT` is unset, the scripts sit beside this file under `scripts/`.) The second command keeps the **project map** current: `team/PROJECT-MAP.md` (commands, routes, data models, env var names, CI, deploy targets, ownership) and `.overseer/project-map.json`. It rebuilds only when files changed. Read the map instead of rediscovering the project, and give it to every agent you brief. Read `README`, `CLAUDE.md`, `AGENTS.md`, any `docs/`, `PRODUCT.md` or idea notes, and `git log --oneline -20` if there is history. Read the owner's personal playbook if it exists (`~/.claude/overseer/playbook.md`, or `~/.agents/overseer/playbook.md` in Codex) and apply the sections whose tags match this project's stack: that is what earlier projects taught you.
 
 Classify the situation: **Idea** (empty or near-empty folder), **Download** (someone else's repo they want to use or adapt), **Half-built** (their own code, no structure), or **Structured** (already has a plan pack). Tell them in three plain sentences what you see. No jargon.
 
@@ -55,7 +56,7 @@ Interview with the AskUserQuestion tool: at most two rounds of up to four questi
 
 In one message, dispatch the read-only agents the situation needs (you run the team: subagents cannot start other agents):
 - `overseer` auditors, one per area, when code or a Claude setup exists.
-- An Explore agent to map what the existing code does, for Download and Half-built.
+- An Explore agent to explain what the existing code does, for Download and Half-built. Brief it with `team/PROJECT-MAP.md` so it spends its turns on behaviour, not on finding files.
 - `scout` agents, one per tooling need: skills, plugins, MCP servers or libraries that would make this project easier, vetted before they are recommended (the `scout` skill).
 - `researcher` agents, one per knowledge gap: the domain, each external API or service, the competitors or reference products, a framework version newer than you can trust from memory. The `research` skill's gaps mode finds them.
 

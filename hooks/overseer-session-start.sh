@@ -21,9 +21,15 @@ section() {
   awk -v h="## $1" '$0 == h { on = 1; next } /^## / { on = 0 } on && NF' "$STATE" | head -n 6
 }
 
+MAPNOTE=""
+if [ -f "$ROOT/team/PROJECT-MAP.md" ]; then
+  MAPNOTE="Project map: team/PROJECT-MAP.md (refresh with project_map.py --if-stale before relying on it)."
+fi
+
 cat <<MSG
 Overseer Mode is active in this project (stage: $(field stage), phase: $(field phase), card: $(field card), autonomy: $(field autonomy)).
 Now: $(section "Now" | tr '\n' ' ')
 Waiting on the owner: $(section "Waiting on the owner" | tr '\n' ' ')
+$MAPNOTE
 If the user's first message is about something else, help with that first. Otherwise, or when they say continue, use the overseer skill to resume Overseer Mode: read team/OVERSEER.md and the end of team/TASK_LOG.md, then carry on from the current stage. /overseer pause turns this off.
 MSG
