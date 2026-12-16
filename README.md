@@ -38,7 +38,7 @@ The Overseer gets better with every project, the way a senior team does.
 
 - **Scouts for better tools.** When your project needs something (payments, maps, testing, design polish), it searches for skills, plugins, MCP servers and repos that already solve it. Then it **vets every one before recommending it**: it reads the code without running it, hunts for hidden instructions and credential theft, and checks the license and whether anyone still maintains it. You get a short, honest recommendation and the install command. You decide what gets installed.
 - **Runs a retro at every phase gate.** It reads what went wrong in the task log and the judge's reports, and fixes the cause where it lives: a lint rule, a test, a sharper agent, a new teammate.
-- **Remembers across projects (with your OK).** Lessons that would help any project with the same stack, plus agent templates that proved themselves, go into your personal playbook. The next project starts smarter. Nothing private ever goes in.
+- **Remembers across projects (with your OK).** Lessons that would help any project with the same stack, plus agent templates that proved themselves, go into your personal playbook. The next project starts smarter. A leak guard refuses anything private (names, paths, emails, URLs, keys), and a lesson only counts as proven once a second project confirms it.
 
 ```mermaid
 flowchart LR
@@ -62,6 +62,20 @@ flowchart LR
 ### It always asks you first
 
 Spending money or creating accounts. Your secrets (you paste keys yourself, never into chat). Deploying, publishing or pushing. Deleting anything of yours. Changing a decision you locked. Anything touching real users or real payments.
+
+In Claude Code this is enforced, not just promised: while Overseer Mode is on, a guard hook turns every push, deploy, recursive delete, destructive SQL, `--no-verify`, secrets file, and edit to an existing lint, test or CI config into a permission prompt for you, and logs it. It can only ask, never approve. `OVERSEER_GUARD=off` turns it off.
+
+### It proves it got better
+
+"I improved your agent" means nothing without a measurement. Before the Overseer changes an agent, it writes eval cases from that agent's real failures, each with a fixed pass or fail check the agent can't touch. It runs them before and after the change, three times each, and keeps the change only if the numbers say **IMPROVED**. **REGRESSED** gets reverted. Too little data gets **INCONCLUSIVE**, never a guess.
+
+### It never loses its place
+
+Every card and phase gate runs as a saved workflow in `team/runs/`: which step, which attempt, what the judge said, who approved what. Close the laptop mid-card and the next session picks up exactly there. A step only counts as done when its check passes, so nobody (human or agent) can just say it's finished.
+
+### It knows your project
+
+On arrival it builds a project map (`team/PROJECT-MAP.md`): your real commands, routes, database tables, environment variable names (never values), CI and deploy targets, and who owns what. Every agent it briefs starts from the map instead of rediscovering your codebase, and the map rebuilds itself only when files change.
 
 ### What you end up with
 
@@ -156,11 +170,19 @@ flowchart TB
             P3["Clean: deslop, unslop, lean,<br/>repo-audit, encode-lesson, principles"]
             P4["Craft: ui-floor, testing, debugging,<br/>spec-writing, release-checklist, game-dev-loop"]
             P5["Grow: scout, grow"]
+            P6["Prove and run: agent-eval, workflow"]
+        end
+        subgraph TL["Tools (Python, no dependencies)"]
+            T1["project_map.py"]
+            T2["flow.py workflows"]
+            T3["evalkit.py evals"]
+            T4["playbook.py memory"]
         end
         TP["25 agent templates<br/>loaded only when forged"]
         subgraph HK["Hooks"]
             H1["SessionStart: resume Overseer Mode"]
             H2["Stop: seer loop"]
+            H3["PreToolUse: guard asks you first"]
         end
     end
     subgraph PROJECT["Your project"]
@@ -175,6 +197,8 @@ flowchart TB
     OV -- "writes" --> T
     OV -- "writes" --> IN
     H1 -. "reads" .-> T
+    OV --> TL
+    TL -- "writes" --> T
 ```
 
 ### Picking up where it left off
@@ -188,7 +212,7 @@ sequenceDiagram
     You->>Hook: open Claude Code tomorrow
     Hook->>O: Overseer Mode is active, phase P1, card P1-03
     You->>O: continue
-    O->>O: read team/OVERSEER.md and the end of TASK_LOG
+    O->>O: read team/OVERSEER.md, open runs in team/runs, the end of TASK_LOG
     O->>Team: dispatch the next card
     Team-->>O: built, cleaned, judged PASS
     O->>You: founder briefing at the phase gate
@@ -231,9 +255,18 @@ Already know what you are doing? Every piece works on its own.
 
 ## Install
 
+Inside Claude Code:
+
 ```bash
 /plugin marketplace add pharo97/overseer
 /plugin install overseer@overseer
+```
+
+Or from your terminal:
+
+```bash
+claude plugin marketplace add pharo97/overseer
+claude plugin install overseer@overseer
 ```
 
 Then, in any project:
@@ -250,7 +283,7 @@ The skills follow the open agent skills standard, so they run in OpenAI Codex to
 ./install.sh --codex
 ```
 
-That installs them for you in `~/.agents/skills`. Use `./install.sh --codex-project path/to/repo` to install into one repo instead. Start with `$overseer` in Codex. Codex has no subagents or hooks, so the Overseer plays each role itself one at a time and resumes from `team/OVERSEER.md` when you call it. The seer loop is Claude Code only.
+That installs them for you in `~/.agents/skills`. Use `./install.sh --codex-project path/to/repo` to install into one repo instead. Start with `$overseer` in Codex. Codex has no subagents or hooks, so the Overseer plays each role itself one at a time and resumes from `team/OVERSEER.md` when you call it. Workflows, evals, the project map and the playbook all work there; the guard, the resume hook and the seer loop are Claude Code only. Full matrix: [docs/PLATFORMS.md](docs/PLATFORMS.md).
 
 ### Manual install
 
@@ -261,7 +294,7 @@ No plugin system? Clone the repo and run `./install.sh --user` (skills and agent
 ## What's inside
 
 ### The Overseer
-`overseer` skill with Overseer Mode and a session hook that resumes it, the auditor and scout agents, the `scout` and `grow` skills, `scripts/overseer_scan.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **25 agent templates**:
+`overseer` skill with Overseer Mode, a session hook that resumes it and a guard hook that keeps risky actions in your hands, the auditor and scout agents, the `scout` and `grow` skills (with a leak-guarded playbook), `scripts/overseer_scan.py` and `scripts/project_map.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **25 agent templates**:
 
 engineering-orchestrator, database-architect, fullstack-engineer, cicd-engineer, ticketing-engineer, saas-architect, mobile-engineer, security-engineer, qa-engineer, ai-engineer, data-engineer, code-reviewer, product-manager, vibe-coding-mentor, game-designer, unity-engineer, unreal-engineer, godot-engineer, web-game-engineer, multiplayer-engineer, technical-artist, design-engineer, seo-specialist, performance-engineer, technical-writer.
 
@@ -275,6 +308,8 @@ Templates are not loaded until the Overseer forges them into your project, so 25
 | `task-log` | An append-only log every agent writes. One run, one entry |
 | `build-loop` | Plan → build → de-sloppify → judge, with risk weights, retry caps and safe parallel lanes |
 | `research` | Find knowledge gaps, research primary sources, write cited notes |
+| `workflow` | Saved, resumable multi-agent workflows: dependencies, conditions, retries, loop-backs, owner gates, verify-gated steps, per-agent stats |
+| `agent-eval` | Eval cases with fixed checks, pass@k and pass^k, before and after verdicts for every agent change |
 
 ### Review and verification
 `thermos` (security and quality reviewers in parallel), `interrogate` (three reviewers, one judgment), `code-review`, `verify-this` (baseline vs treatment, verdict), `show-me-your-work` (decision ledger), and the `judge` agent that never grades its own homework.
@@ -322,7 +357,9 @@ The Overseer exists because of these repos. They are some of my favorites, they 
 
 | Repo | Why it rules | What lives on in the Overseer |
 |---|---|---|
-| [poteto/plugins](https://github.com/poteto/plugins) by Lauren Tan, with Cursor's thermos and team kit | The sharpest set of engineering principles and review workflows I have found for AI coding | The 20 principles, architect, interrogate, the thermo-nuclear review pair, deslop, verify-this, unslop, show-me-your-work, the loop mechanism behind seer-loop, and the guardrail rule format |
+| [poteto/plugins](https://github.com/poteto/plugins) by Lauren Tan, with Cursor's thermos and team kit | The sharpest set of engineering principles and review workflows I have found for AI coding. Top tier for principles and logic, and the foundation everything else here stands on | The 20 principles, architect, interrogate, the thermo-nuclear review pair, deslop, verify-this, unslop, show-me-your-work, the loop mechanism behind seer-loop, and the guardrail rule format. Every new capability names the principle it puts into practice |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) by Affaan Mustafa | The most complete agent harness out there, engineered like a product: hooks with profiles, schemas, evals, instincts, hundreds of tests | The ideas behind the guard hook (config protection, no `--no-verify`), confidence-scored cross-project lessons, pass@k and pass^k evals, and the bundle's leak checks |
+| [obra/superpowers](https://github.com/obra/superpowers) by Jesse Vincent | Treats skills like code: test the agent before and after you write the skill | The baseline, change, candidate upgrade protocol, and a fresh agent per task with review after each |
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Teaches agents to write the smallest change that fully solves the problem | The lean ladder, the repo audit format, and the `shortcut:` debt ledger |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | Makes AI-built pages look designed instead of generated | The non-negotiable UI floor and the floor, reflex and finish quality gates |
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Gives frontends actual taste | The "never do this" list for generated websites |
