@@ -1,5 +1,7 @@
 # The Overseer
 
+<p align="center"><img src="assets/overseer.webp" alt="The Overseer: a hooded figure holding a glowing orb inside golden orbits" width="100%"></p>
+
 **You spent hours doomscrolling Twitter and GitHub. You collected plugins. You hoarded skills. You copied that one agent pack everyone was posting.**
 
 Then you started a project, and now you honestly have no idea what is installed, which skills actually fire, why there are three frontend agents, or whether that loop you set up at 2 a.m. is still running.
@@ -59,6 +61,116 @@ team/
   knowledge/           researched facts, with sources
 .claude/agents/        your custom agent team
 AGENTS.md, CLAUDE.md   lean instructions every agent reads
+```
+
+---
+
+## How it works
+
+### Overseer Mode, start to finish
+
+```mermaid
+flowchart TD
+    A["You type /overseer"] --> B{"Has it been here before?<br/>team/OVERSEER.md"}
+    B -- "yes" --> R["Resume at the saved stage"]
+    B -- "no" --> C["1. Arrive<br/>scan files, setup, code"]
+    C --> D{"What are you starting from?"}
+    D -- "an idea" --> E["2. Understand<br/>a few plain questions"]
+    D -- "a downloaded repo" --> S["Safety read of scripts<br/>and dependencies"] --> E
+    D -- "a half-built app" --> E
+    D -- "already structured" --> R
+    E --> F["3. Recon<br/>auditors, code mapper and<br/>researchers run in parallel"]
+    F --> G["4. Plan<br/>brief, phases, decisions,<br/>diagrams, owner inputs"]
+    G --> H{"You approve?"}
+    H -- "change it" --> G
+    H -- "yes" --> I["5. Set up the team<br/>safety commit, instructions,<br/>tailored agents, build loop"]
+    I --> J["6. Build<br/>card by card"]
+    R --> J
+    J --> K["7. Phase gate<br/>QA, demo, founder briefing"]
+    K --> L{"Continue?"}
+    L -- "next phase" --> J
+    L -- "done" --> M["Version one shipped"]
+```
+
+### Every card goes through the same loop
+
+```mermaid
+flowchart LR
+    D["Directive<br/>spec plus a pass or fail check"] --> B["Owner agent builds"]
+    B --> C["Fresh agent cleans up<br/>deslop"]
+    C --> J{"Judge runs the check<br/>never the builder"}
+    J -- "PASS" --> L["Log it in TASK_LOG<br/>commit as an undo point"]
+    J -- "FAIL, under 3 tries" --> B
+    J -- "same failure twice" --> X["Debugging skill"] --> B
+    J -- "3 fails" --> K["Blocked: Overseer<br/>explains it to you"]
+    L --> N["Next card"]
+```
+
+### What it never does without you
+
+```mermaid
+flowchart LR
+    O["Overseer"] --> Q{"Does this involve money, accounts,<br/>secrets, deploys, deleting your files,<br/>a locked decision, or real users?"}
+    Q -- "yes" --> U["Stops and asks you"]
+    Q -- "no" --> W["Keeps working<br/>at your chosen autonomy"]
+```
+
+### What is inside the plugin
+
+```mermaid
+flowchart TB
+    subgraph PLUGIN["The Overseer plugin"]
+        direction TB
+        OV["overseer skill<br/>Overseer Mode and power commands"]
+        SC["scanner<br/>overseer_scan.py"]
+        subgraph AG["Always-on agents"]
+            A1["overseer auditor"]
+            A2["judge"]
+            A3["researcher"]
+            A4["thermo security reviewer"]
+            A5["thermo quality reviewer"]
+        end
+        subgraph SK["Skills"]
+            P1["Plan: blueprint, directive,<br/>task-log, build-loop, research"]
+            P2["Review: thermos, interrogate,<br/>code-review, verify-this"]
+            P3["Clean: deslop, unslop, lean,<br/>repo-audit, encode-lesson, principles"]
+            P4["Craft: ui-floor, testing, debugging,<br/>spec-writing, release-checklist, game-dev-loop"]
+        end
+        TP["25 agent templates<br/>loaded only when forged"]
+        subgraph HK["Hooks"]
+            H1["SessionStart: resume Overseer Mode"]
+            H2["Stop: seer loop"]
+        end
+    end
+    subgraph PROJECT["Your project"]
+        T["team/ plan pack<br/>brief, phases, logs, diagrams, knowledge"]
+        CA[".claude/agents<br/>your tailored team"]
+        IN["AGENTS.md, CLAUDE.md, rules"]
+    end
+    OV --> SC
+    OV --> AG
+    OV --> SK
+    TP -- "forge" --> CA
+    OV -- "writes" --> T
+    OV -- "writes" --> IN
+    H1 -. "reads" .-> T
+```
+
+### Picking up where it left off
+
+```mermaid
+sequenceDiagram
+    participant You
+    participant Hook as SessionStart hook
+    participant O as Overseer
+    participant Team as Your agent team
+    You->>Hook: open Claude Code tomorrow
+    Hook->>O: Overseer Mode is active, phase P1, card P1-03
+    You->>O: continue
+    O->>O: read team/OVERSEER.md and the end of TASK_LOG
+    O->>Team: dispatch the next card
+    Team-->>O: built, cleaned, judged PASS
+    O->>You: founder briefing at the phase gate
 ```
 
 ---
@@ -169,8 +281,20 @@ The Overseer recommends these when your project needs them. It never installs th
 
 ---
 
-## Credits
+## Shoutouts
 
-A fusion of poteto's pstack and thermos, ponytail, hallmark, taste-skill, astryx, claude-seo, and hairline. All credit and copyrights in [CREDITS.md](CREDITS.md). Go star them.
+The Overseer exists because of these repos. They are some of my favorites, they inspired this whole thing, and every one of them deserves a star. Go give them one.
 
-MIT. See [LICENSE](LICENSE).
+| Repo | Why it rules | What lives on in the Overseer |
+|---|---|---|
+| [poteto/plugins](https://github.com/poteto/plugins) by Lauren Tan, with Cursor's thermos and team kit | The sharpest set of engineering principles and review workflows I have found for AI coding | The 20 principles, architect, interrogate, the thermo-nuclear review pair, deslop, verify-this, unslop, show-me-your-work, the loop mechanism behind seer-loop, and the guardrail rule format |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Teaches agents to write the smallest change that fully solves the problem | The lean ladder, the repo audit format, and the `shortcut:` debt ledger |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | Makes AI-built pages look designed instead of generated | The non-negotiable UI floor and the floor, reflex and finish quality gates |
+| [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Gives frontends actual taste | The "never do this" list for generated websites |
+| [meta/astryx](https://github.com/meta/astryx) | A design system built for agents to use | The instruction pattern: one canonical `AGENTS.md`, a thin `CLAUDE.md`, rules that live next to the code |
+| [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) | The deepest SEO toolkit for Claude Code | The audit areas behind the `seo-specialist` agent |
+| [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) | Beautiful pointer-reactive line illustrations | Recommended by the Overseer whenever a project wants that look |
+
+**The deal:** the Overseer carries their *ideas and portable rules*. The full plugins have their own scripts, catalogs, linters and browser checks, and you should run the real thing rather than a stale copy. When your project needs one, the Overseer tells you, with the install command from [Plays well with](#plays-well-with).
+
+All copyrights and license details are in [CREDITS.md](CREDITS.md). Everything here is MIT. See [LICENSE](LICENSE).
