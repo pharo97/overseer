@@ -89,6 +89,16 @@ class SessionHookTest(TempDirCase):
         write(self.tmp / "team/PROJECT-MAP.md", "# Project map\n")
         self.assertIn("Project map: team/PROJECT-MAP.md", self.fire().stdout)
 
+    def test_reports_open_and_blocked_runs(self):
+        write(self.tmp / "team/OVERSEER.md", "---\nmode: active\n---\n")
+        write(self.tmp / "team/runs/card-p1-01.json", json.dumps({"steps": {"a": {"status": "passed"}, "b": {"status": "pending"}}}, indent=2))
+        write(self.tmp / "team/runs/card-p1-02.json", json.dumps({"steps": {"a": {"status": "blocked"}}}, indent=2))
+        write(self.tmp / "team/runs/card-p1-00.json", json.dumps({"steps": {"a": {"status": "passed"}}}, indent=2))
+        out = self.fire().stdout
+        self.assertIn("Open workflow runs: card-p1-01", out)
+        self.assertIn("Blocked runs needing the owner: card-p1-02", out)
+        self.assertNotIn("card-p1-00", out)
+
     def test_paused_is_silent(self):
         write(self.tmp / "team/OVERSEER.md", "---\nmode: paused\n---\n")
         self.assertEqual(self.fire().stdout, "")

@@ -1,0 +1,18 @@
+{
+  "name": "phase-gate",
+  "version": 1,
+  "description": "End of a phase: QA, security where needed, agent regression check, a demo the owner can see, retro, and the go-ahead for the next phase.",
+  "inputs": ["phase", "checks"],
+  "command_vars": ["checks"],
+  "steps": [
+    {"id": "qa", "agent": "judge", "does": "Judge or qa-engineer over the whole phase: full checks, every card's acceptance, scope.", "verify": "{{checks}}", "retries": 1},
+    {"id": "security", "agent": "thermos", "depends_on": ["qa"], "when": "sensitive", "does": "Thermos over the phase diff."},
+    {"id": "agent-regressions", "agent": "lead", "depends_on": ["qa"], "when": "agents_changed",
+     "does": "agent-eval compare for every agent edited this phase; revert any that REGRESSED."},
+    {"id": "demo", "agent": "owner", "depends_on": ["security", "agent-regressions"], "gate": "owner",
+     "does": "Show the result: the command, URL or screenshots, plus the founder briefing."},
+    {"id": "retro", "agent": "lead", "depends_on": ["demo"], "does": "grow retro: fix each lesson where it lives; propose playbook entries (owner approves).",
+     "verify": "ls team/reports/ | grep -qi retro"},
+    {"id": "next-phase", "agent": "owner", "depends_on": ["retro"], "gate": "owner", "does": "Refresh the next phase's cards and ask to continue."}
+  ]
+}

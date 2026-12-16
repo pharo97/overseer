@@ -36,6 +36,8 @@ PLAN ─► BUILD ─► DE-SLOPPIFY ─► JUDGE ─ pass ─► PR ─► OWNE
 5. **PR.** The lead opens it with the directive, the log entry and the judge report. The owner merges.
 6. **Log.** Every role appends its own `team/TASK_LOG.md` entry (the `task-log` skill).
 
+To keep this shape across sessions, run each card as a `card` run with the `workflow` skill (`flow.py start card ...`): it records attempts, loop-backs and gates in `team/runs/`, refuses to mark a step done until its verify command passes, and resumes from disk. The `card` workflow is this loop written as data; adjust it per project in `team/workflows/card.json`.
+
 ## Weight by risk
 
 | Weight | Steps | For |

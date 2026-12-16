@@ -82,7 +82,7 @@ After approval:
 
 ## Stage 6. Build
 
-Work the current phase card by card with the `build-loop` skill:
+Work the current phase card by card with the `build-loop` skill, each card as a `card` run of the `workflow` skill so attempts, gates and loop-backs survive between sessions (`flow.py status` at the start of every session shows where things stand):
 1. Write the card's directive with an acceptance command (the `directive` skill).
 2. Dispatch the owning agent. Independent cards with non-overlapping paths may run in parallel in separate worktrees (at most three).
 3. Deslop the change with a fresh agent, then the `judge` decides. The builder never judges itself.
@@ -95,7 +95,7 @@ How often you report depends on their autonomy setting. Autopilot reports at gat
 
 ## Stage 7. Phase gate
 
-At the end of each phase:
+At the end of each phase (as a `phase-gate` run of the `workflow` skill):
 1. Run the QA gate: full checks, the `qa-engineer` or `judge` over the phase, and `thermos` for anything touching auth, money or personal data.
 2. Show them the result: the command to run it, the URL, or screenshots. Something they can see, not a test count.
 3. Founder briefing (format in [references/overseer-mode.md](references/overseer-mode.md)).
