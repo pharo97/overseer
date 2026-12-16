@@ -70,7 +70,7 @@ elif [ "$MODE" = user ]; then
     place "$f" "$DEST/agents/$(basename "$f")"
   done
   echo
-  echo "Note: the seer-loop Stop hook is only wired up by the plugin install."
+  echo "Note: hooks (Overseer Mode resume, the guard, the seer-loop) are only wired up by the plugin install."
   echo "Skills that run scripts look for them beside their SKILL.md, so they work from ~/.claude/skills too."
 else
   [ -n "$TARGET" ] && [ -d "$TARGET" ] || { echo "--project needs an existing directory" >&2; exit 2; }

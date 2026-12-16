@@ -1,5 +1,5 @@
 {
-  "description": "Overseer: resumes Overseer Mode at session start when team/OVERSEER.md is active, and continues a capped seer loop when .claude/overseer/loop.md exists. Both are silent otherwise.",
+  "description": "Overseer: resumes Overseer Mode at session start when team/OVERSEER.md is active; while it is active, asks the owner before risky commands and before edits to checks, CI, secrets and eval files; continues a capped seer loop when .claude/overseer/loop.md exists. Silent otherwise. OVERSEER_GUARD=off disables the guard.",
   "hooks": {
     "SessionStart": [
       {
@@ -19,6 +19,18 @@
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/seer-loop-stop.sh",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/overseer-guard.sh",
+            "timeout": 5
           }
         ]
       }
