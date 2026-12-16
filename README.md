@@ -8,13 +8,15 @@ Then you started a project, and now you honestly have no idea what is installed,
 
 **Call in the Overseer to review, assess and bless you. Then let it take over.**
 
-The Overseer is a massive fusion of some of the best Claude Code repos out there, packaged and redesigned for the average Claude user. It is built for vibe coders, founders and non-technical builders who want to ship like a senior team without first learning how a senior team works.
+The Overseer is a massive fusion of some of the best Claude Code repos out there, packaged and redesigned for the average Claude user. It is built for vibe coders, founders and non-technical builders who want to ship like a senior team without first learning how a senior team works, and for data people (analysts, analytics engineers, pipeline builders) who want numbers and tables they can stand behind.
 
 ```
 /overseer
 ```
 
 One command. The Overseer takes over.
+
+**New in 1.5:** the Overseer now works for data work too: dbt projects, Airflow and Dagster pipelines, notebooks and analyses, with checks that prove a number or a table is right. **New in 1.4:** design direction and a UI floor check for anything with screens. See the [changelog](CHANGELOG.md).
 
 ---
 
@@ -23,12 +25,12 @@ One command. The Overseer takes over.
 You might have an idea and an empty folder. You might have a repo you downloaded from GitHub. You might have a half-built app held together by vibes. You might have a dbt project, a folder of notebooks and a dashboard nobody quite trusts. Run `/overseer` and it:
 
 1. **Reads everything.** Your files, your setup, your installed agents and skills, your code. A real scanner, not guesses.
-2. **Asks you a few plain questions.** What you are building, who it is for, what "it works" means to you, and how hands-on you want to be.
-3. **Sends out its scouts.** Several agents at once audit your setup, map the code, and research what your project depends on (that payment API, that framework version, that rule in your industry) from primary sources.
+2. **Asks you a few plain questions.** What you are building, who it is for, what "it works" means to you, and how hands-on you want to be. For data work: where the data lives, whether there is a safe dev target, who uses the numbers, and whether any of it is personal.
+3. **Sends out its scouts.** Several agents at once audit your setup, map the code (or trace your data lineage, without touching the warehouse), and research what your project depends on (that payment API, that framework version, that rule in your industry) from primary sources.
 4. **Writes the plan.** A plain-language project brief, phases that each end in something you can see, architecture decisions, diagrams, a task log, and a list of the few things only you can do. If it has screens, a design direction too: you pick from two or three, and it becomes the `DESIGN.md` every agent builds from. You approve it once.
 5. **Builds your team.** Custom agents for *your* project, made from 26 specialist templates and filled with your stack, your folders and your rules. Plus a judge that checks the work and a researcher that looks things up.
-6. **Builds the thing.** Card by card: a spec with a real pass/fail check, the right agent builds it, a fresh agent cleans it up, the judge decides. Every finished card is logged and saved as an undo point.
-7. **Shows you.** At the end of each phase you get something to click, plus a founder briefing: where we are, what is done, what is next, what it needs from you.
+6. **Builds the thing.** Card by card: a spec with a real pass/fail check, the right agent builds it, a fresh agent cleans it up, the judge decides. For data, the check is a test on the table, a diff that proves a refactor changed nothing, or a script that recomputes the headline number. Every finished card is logged and saved as an undo point.
+7. **Shows you.** At the end of each phase you get something to click (or an answer you can act on, or a table you can trust), plus a founder briefing: where we are, what is done, what is next, what it needs from you.
 
 Close your laptop, come back tomorrow, and it picks up where it left off.
 
@@ -75,7 +77,7 @@ Every card and phase gate runs as a saved workflow in `team/runs/`: which step, 
 
 ### It knows your project
 
-On arrival it builds a project map (`team/PROJECT-MAP.md`): your real commands, routes, database tables, environment variable names (never values), CI and deploy targets, and who owns what. Every agent it briefs starts from the map instead of rediscovering your codebase, and the map rebuilds itself only when files change.
+On arrival it builds a project map (`team/PROJECT-MAP.md`): your real commands, routes, database tables, environment variable names (never values), CI and deploy targets, and who owns what. In data projects it also lists your dbt models by layer, sources and tests, Airflow DAGs, Dagster assets, Prefect flows and notebooks. Every agent it briefs starts from the map instead of rediscovering your codebase, and the map rebuilds itself only when files change.
 
 ### It works for data people too
 
@@ -133,6 +135,7 @@ flowchart TD
     D -- "a downloaded repo" --> S["Safety read of scripts<br/>and dependencies"] --> E
     D -- "a half-built app" --> E
     D -- "already structured" --> R
+    D -- "a pipeline, dbt project<br/>or notebooks" --> DT["Find the dev target,<br/>map lineage and tests"] --> E
     E --> F["3. Recon<br/>auditors, code mapper and<br/>researchers run in parallel"]
     F --> G["4. Plan<br/>brief, phases, decisions,<br/>diagrams, owner inputs"]
     G --> H{"You approve?"}
@@ -262,6 +265,14 @@ Already know what you are doing? Every piece works on its own.
 | `/overseer scout payments` | Find and safety-vet tools for a need, or `scout vet <repo-url>` before you trust one |
 | `/overseer grow` | Retro, fixes, and your cross-project playbook |
 | `/seer-loop "fix all type errors" --max 10` | A capped loop that keeps going until a real check passes |
+| `/analysis-loop "did the new checkout raise conversion?"` | One careful analysis: definitions first, sanity checks, an answer with confidence, a script that reproduces it |
+| `/data-checks pipeline` | The pass/fail checks for a model or pipeline card (tests, reconciliation, idempotency, refactor diff) |
+| `/design-direction` | Pick a visual direction for anything with screens and write `DESIGN.md` |
+| `python3 data_check.py diff before.csv after.csv --key id` | Prove a refactor did not change the data (exit 0 or 1) |
+| `python3 nb_check.py notebooks/` | Notebooks rerun cleanly, no secrets, no saved errors |
+| `python3 ui_check.py scan src/` | The UI floor: focus, reduced motion, tokens, no `transition: all` |
+
+With the plugin installed, skills may appear as `/overseer:<name>` (for example `/overseer:analysis-loop`). The three Python checkers need only Python 3: they live in the plugin under `skills/data-checks/scripts/` and `skills/ui-floor/scripts/`, and Overseer Mode copies them into your project's `team/tools/` so your checks and CI can run them.
 
 ### Get blessed
 
@@ -343,6 +354,9 @@ Templates are not loaded until the Overseer forges them into your project, so 26
 
 ### Clean code
 `deslop`, `unslop`, `lean`, `repo-audit`, `shortcut-ledger`, `encode-lesson`, `principles` (20 engineering principles, loaded only when relevant), `architect`, `debugging`, `testing`, `spec-writing`, `release-checklist`, `game-dev-loop`, `ui-floor` (with `ui_check.py`, a read-only floor checker that fails a card, and a scored UI audit).
+
+### Data work
+`analysis-loop` and the `analysis` workflow, `data-checks` with `data_check.py` and `nb_check.py`, the `data-analyst` and `data-engineer` templates, a data situation in Overseer Mode, and guard prompts for production dbt runs, full refreshes, warehouse and cloud storage deletes, Airflow triggers and in-place table rewrites. Warehouse credentials are never read; agents work on dev targets.
 
 ### Loops that stop
 `seer-loop` plus a Stop hook: capped (max 50), session-scoped, exits only on an exact promise you can't fake past a real check, and fails open if anything breaks.
