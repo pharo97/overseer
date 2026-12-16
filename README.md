@@ -20,13 +20,13 @@ One command. The Overseer takes over.
 
 ## Overseer Mode
 
-You might have an idea and an empty folder. You might have a repo you downloaded from GitHub. You might have a half-built app held together by vibes. Run `/overseer` and it:
+You might have an idea and an empty folder. You might have a repo you downloaded from GitHub. You might have a half-built app held together by vibes. You might have a dbt project, a folder of notebooks and a dashboard nobody quite trusts. Run `/overseer` and it:
 
 1. **Reads everything.** Your files, your setup, your installed agents and skills, your code. A real scanner, not guesses.
 2. **Asks you a few plain questions.** What you are building, who it is for, what "it works" means to you, and how hands-on you want to be.
 3. **Sends out its scouts.** Several agents at once audit your setup, map the code, and research what your project depends on (that payment API, that framework version, that rule in your industry) from primary sources.
 4. **Writes the plan.** A plain-language project brief, phases that each end in something you can see, architecture decisions, diagrams, a task log, and a list of the few things only you can do. If it has screens, a design direction too: you pick from two or three, and it becomes the `DESIGN.md` every agent builds from. You approve it once.
-5. **Builds your team.** Custom agents for *your* project, made from 25 specialist templates and filled with your stack, your folders and your rules. Plus a judge that checks the work and a researcher that looks things up.
+5. **Builds your team.** Custom agents for *your* project, made from 26 specialist templates and filled with your stack, your folders and your rules. Plus a judge that checks the work and a researcher that looks things up.
 6. **Builds the thing.** Card by card: a spec with a real pass/fail check, the right agent builds it, a fresh agent cleans it up, the judge decides. Every finished card is logged and saved as an undo point.
 7. **Shows you.** At the end of each phase you get something to click, plus a founder briefing: where we are, what is done, what is next, what it needs from you.
 
@@ -63,7 +63,7 @@ flowchart LR
 
 Spending money or creating accounts. Your secrets (you paste keys yourself, never into chat). Deploying, publishing or pushing. Deleting anything of yours. Changing a decision you locked. Anything touching real users or real payments.
 
-In Claude Code this is enforced, not just promised: while Overseer Mode is on, a guard hook turns every push, deploy, recursive delete, destructive SQL, `--no-verify`, secrets file, and edit to an existing lint, test or CI config into a permission prompt for you, and logs it. It can only ask, never approve. `OVERSEER_GUARD=off` turns it off.
+In Claude Code this is enforced, not just promised: while Overseer Mode is on, a guard hook turns every push, deploy, recursive delete, destructive SQL, production dbt run or full refresh, cloud storage delete, `--no-verify`, secrets file, and edit to an existing lint, test or CI config into a permission prompt for you, and logs it. It can only ask, never approve. `OVERSEER_GUARD=off` turns it off.
 
 ### It proves it got better
 
@@ -76,6 +76,16 @@ Every card and phase gate runs as a saved workflow in `team/runs/`: which step, 
 ### It knows your project
 
 On arrival it builds a project map (`team/PROJECT-MAP.md`): your real commands, routes, database tables, environment variable names (never values), CI and deploy targets, and who owns what. Every agent it briefs starts from the map instead of rediscovering your codebase, and the map rebuilds itself only when files change.
+
+### It works for data people too
+
+Point it at a pipeline repo, a dbt project or a folder of notebooks and it knows what it is looking at. The project map lists your dbt models by layer (staging, intermediate, marts), your sources and tests, your Airflow DAGs and Dagster assets, and your notebooks. It never opens `profiles.yml` or any file with warehouse credentials.
+
+- **Pipelines and models** get the checks data work actually needs: tests on every table's key, totals that reconcile between layers, freshness, and for a refactor a before and after diff that proves the data did not change. "dbt run succeeded" never counts as done.
+- **Analyses** run as their own loop: pin the question and the decision it feeds, define the metric before looking, query from saved files, run sanity checks (double-counting joins, missing rows, the wrong denominator), then answer with a confidence level and caveats. A script recomputes the headline number, and a separate judge checks that the answer really follows from the numbers.
+- **Notebooks** have to rerun top to bottom with no secrets, saved errors or one person's file paths before they count as evidence.
+- **Production stays yours.** Agents work on a dev target. Production dbt runs, `--full-refresh`, BigQuery deletes, cloud storage deletes, Airflow triggers and in-place table rewrites all come to you as a permission prompt.
+- **New teammates:** a `data-analyst` agent template alongside `data-engineer`, plus vetted recommendations for Anthropic's data plugin, dbt's official MCP server, SQLFluff and nbstripout.
 
 ### It knows what good looks like
 
@@ -99,6 +109,9 @@ team/
   directives/          one spec per card, with a pass/fail check
   knowledge/           researched facts, with sources
   tools/ui_check.py    the floor check UI cards must pass (UI projects)
+  tools/data_check.py  result diffs and number checks (data projects)
+  tools/nb_check.py    notebook hygiene check (data projects)
+  analyses/            one file per question: definitions, checks, answer
 .claude/agents/        your custom agent team
 PRODUCT.md, DESIGN.md  who it is for and how it looks (UI projects)
 AGENTS.md, CLAUDE.md   lean instructions every agent reads
@@ -178,6 +191,7 @@ flowchart TB
             P3["Clean: deslop, unslop, lean,<br/>repo-audit, encode-lesson, principles"]
             P4["Craft: design-direction, ui-floor, testing,<br/>debugging, spec-writing, release-checklist, game-dev-loop"]
             P5["Grow: scout, grow"]
+            P7["Data: analysis-loop, data-checks"]
             P6["Prove and run: agent-eval, workflow"]
         end
         subgraph TL["Tools (Python, no dependencies)"]
@@ -186,8 +200,9 @@ flowchart TB
             T3["evalkit.py evals"]
             T4["playbook.py memory"]
             T5["ui_check.py floor check"]
+            T6["data_check.py, nb_check.py"]
         end
-        TP["25 agent templates<br/>loaded only when forged"]
+        TP["26 agent templates<br/>loaded only when forged"]
         subgraph HK["Hooks"]
             H1["SessionStart: resume Overseer Mode"]
             H2["Stop: seer loop"]
@@ -303,11 +318,11 @@ No plugin system? Clone the repo and run `./install.sh --user` (skills and agent
 ## What's inside
 
 ### The Overseer
-`overseer` skill with Overseer Mode, a session hook that resumes it and a guard hook that keeps risky actions in your hands, the auditor and scout agents, the `scout` and `grow` skills (with a leak-guarded playbook), `scripts/overseer_scan.py` and `scripts/project_map.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **25 agent templates**:
+`overseer` skill with Overseer Mode, a session hook that resumes it and a guard hook that keeps risky actions in your hands, the auditor and scout agents, the `scout` and `grow` skills (with a leak-guarded playbook), `scripts/overseer_scan.py` and `scripts/project_map.py` (Python standard library, read-only), scorecard, boost playbook, loop doctor, catalog and **26 agent templates**:
 
-engineering-orchestrator, database-architect, fullstack-engineer, cicd-engineer, ticketing-engineer, saas-architect, mobile-engineer, security-engineer, qa-engineer, ai-engineer, data-engineer, code-reviewer, product-manager, vibe-coding-mentor, game-designer, unity-engineer, unreal-engineer, godot-engineer, web-game-engineer, multiplayer-engineer, technical-artist, design-engineer, seo-specialist, performance-engineer, technical-writer.
+engineering-orchestrator, database-architect, fullstack-engineer, cicd-engineer, ticketing-engineer, saas-architect, mobile-engineer, security-engineer, qa-engineer, ai-engineer, data-engineer, data-analyst, code-reviewer, product-manager, vibe-coding-mentor, game-designer, unity-engineer, unreal-engineer, godot-engineer, web-game-engineer, multiplayer-engineer, technical-artist, design-engineer, seo-specialist, performance-engineer, technical-writer.
 
-Templates are not loaded until the Overseer forges them into your project, so 25 agents cost you zero context until you need them.
+Templates are not loaded until the Overseer forges them into your project, so 26 agents cost you zero context until you need them.
 
 ### Plan before you build
 | Skill | Does |
@@ -317,6 +332,8 @@ Templates are not loaded until the Overseer forges them into your project, so 25
 | `task-log` | An append-only log every agent writes. One run, one entry |
 | `build-loop` | Plan → build → de-sloppify → judge, with risk weights, retry caps and safe parallel lanes |
 | `research` | Find knowledge gaps, research primary sources, write cited notes |
+| `analysis-loop` | For data questions: the question and the decision it feeds, definitions before results, sanity checks, an answer with confidence and caveats, and a script that recomputes the headline number |
+| `data-checks` | Pass/fail checks for analyses, pipelines, dbt models and notebooks, with `data_check.py` (diff, profile, assert on CSV results) and `nb_check.py` |
 | `design-direction` | For anything with screens: a mode per screen, three dials, two or three directions to pick from, written to `PRODUCT.md` and `DESIGN.md` in the open DESIGN.md format |
 | `workflow` | Saved, resumable multi-agent workflows: dependencies, conditions, retries, loop-backs, owner gates, verify-gated steps, per-agent stats |
 | `agent-eval` | Eval cases with fixed checks, pass@k and pass^k, before and after verdicts for every agent change |
@@ -343,6 +360,9 @@ The Overseer recommends these when your project needs them. It never installs th
 |---|---|
 | [hallmark](https://github.com/Nutlope/hallmark) | Art-directed pages that don't look generated |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Design critique, audit and polish commands with a compiled anti-pattern detector (build and review). [Vetting record](docs/vetting/impeccable.md) |
+| [Anthropic data plugin](https://github.com/anthropics/knowledge-work-plugins) | Hands-on analysis skills and warehouse connectors (Snowflake, BigQuery, Databricks, Hex, Amplitude). [Vetting record](docs/vetting/data-tools.md) |
+| [dbt-mcp](https://github.com/dbt-labs/dbt-mcp) | dbt's official MCP server: lineage, metrics and dbt commands. [Vetting record](docs/vetting/data-tools.md) |
+| [SQLFluff](https://github.com/sqlfluff/sqlfluff) and [nbstripout](https://github.com/kynan/nbstripout) | SQL linting, and notebook outputs kept out of git. [Vetting record](docs/vetting/data-tools.md) |
 | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Searchable styles, palettes, font pairings and stack rules for picking a direction (planning). [Vetting record](docs/vetting/ui-ux-pro-max.md) |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) | Frontend taste and anti-template rules |
 | [claude-seo](https://github.com/AgriciDaniel/claude-seo) | Deep SEO audits |

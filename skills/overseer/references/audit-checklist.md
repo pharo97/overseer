@@ -65,6 +65,10 @@ Use the scanner's signals, then read samples.
 - [ ] Security basics: secrets in code, raw SQL with string building, missing auth checks on routes, `dangerouslySetInnerHTML`. Escalate anything real to `thermos`.
 - [ ] UI projects: sample one screen against the `ui-floor` skill, and run `ui_check.py scan` over the UI source (its Floor count is evidence for the grade).
 - [ ] UI projects: a root `DESIGN.md` exists, or the gap is a finding that recommends `design-direction`.
+- [ ] Data projects: every mart or output table has `unique` and `not_null` tests on its grain; sources have freshness checks.
+- [ ] Data projects: `nb_check.py` over the notebooks (its Floor count is evidence for the grade); no credentials in notebooks, scripts or committed `profiles.yml`.
+- [ ] Data projects: key metrics are defined once (semantic layer, BI tool or `team/knowledge/metrics.md`), not re-derived in every notebook.
+- [ ] Data projects: a dev or CI target exists and agents have no path to write to production without the owner.
 
 ## 8. Knowledge gaps
 

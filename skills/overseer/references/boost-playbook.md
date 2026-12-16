@@ -25,6 +25,9 @@ Each boost: trigger (what the audit found), action, verification. Apply only app
 | Unknown domain or API | `research` then link the knowledge file from the agents that need it | File cites primary sources |
 | UI looks generated | `ui-floor` and `ui_check.py`; recommend hallmark, taste-skill or impeccable install | `ui_check.py` with zero Floor findings, and screenshots |
 | UI project with no `DESIGN.md` | `design-direction` | `DESIGN.md` lint passes; owner approved the direction |
+| Data models with no tests on their grain | `data-checks`; `unique` and `not_null` on every mart's key | `dbt test` on dev passes with the new tests |
+| Notebooks that do not rerun, or leak secrets | `nb_check.py`; recommend nbstripout | `nb_check.py` reports zero Floor findings |
+| Numbers nobody can reproduce | `analysis-loop`; saved queries and an acceptance script per headline number | `data_check.py assert` reproduces it |
 | Public site, no SEO basics | `seo-specialist` agent; recommend claude-seo install | Metadata, sitemap, schema validate |
 | Over-built code | `lean` skill and `repo-audit` | Lines removed, checks pass |
 | Risky permissions or secrets | Owner only: explain the risk and the exact edit | Owner applies |
@@ -32,4 +35,4 @@ Each boost: trigger (what the audit found), action, verification. Apply only app
 ## Skills and plugins: copy or recommend?
 
 - Bundle skill the project will always want (for example `deslop`, `task-log`): it is already available through the Overseer plugin. Copy into `.claude/skills/` only if the owner wants the project to work without the plugin.
-- Upstream plugin (hallmark, taste-skill, impeccable, ui-ux-pro-max, claude-seo, ponytail, astryx, hairline): give the install command from [catalog.md](catalog.md). Never install for the owner.
+- Upstream plugin or tool (hallmark, taste-skill, impeccable, ui-ux-pro-max, the data plugin, dbt-mcp, sqlfluff, nbstripout, claude-seo, ponytail, astryx, hairline): give the install command from [catalog.md](catalog.md). Never install for the owner.

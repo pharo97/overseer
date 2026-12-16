@@ -132,6 +132,13 @@ def commands(root, files):
         found.append({"kind": "lint", "run": "ruff check .", "where": ".", "script": "ruff config"})
     if "mypy" in pyproject or (root / "mypy.ini").exists():
         found.append({"kind": "typecheck", "run": "mypy .", "where": ".", "script": "mypy config"})
+    for proj in sorted(f for f in files if f.name == "dbt_project.yml"):
+        where = str(proj.parent.relative_to(root)) or "."
+        prefix = "" if where == "." else f"cd {where} && "
+        found.append({"kind": "data:build", "run": f"{prefix}dbt build", "where": where, "script": "dbt_project.yml"})
+        found.append({"kind": "data:test", "run": f"{prefix}dbt test", "where": where, "script": "dbt_project.yml"})
+    if (root / ".sqlfluff").exists() or "sqlfluff" in pyproject:
+        found.append({"kind": "lint", "run": "sqlfluff lint", "where": ".", "script": "sqlfluff config"})
     if (root / "go.mod").exists():
         found.append({"kind": "test", "run": "go test ./...", "where": ".", "script": "go.mod"})
     if (root / "Cargo.toml").exists():
@@ -191,6 +198,78 @@ def data_models(root, files):
             seen.add(t["name"].lower())
             unique.append(t)
     return unique, models
+
+
+DBT_TEST = re.compile(r"^\s*-?\s*(unique|not_null|accepted_values|relationships|dbt_utils\.\w+|dbt_expectations\.\w+)\b", re.M)
+DAG_ID = re.compile(r"dag_id\s*=\s*['\"]([\w.-]+)|\bDAG\(\s*['\"]([\w.-]+)|@(?:\w+\.)?dag\b[^\n]*\n(?:\s*@[^\n]*\n)*\s*def\s+(\w+)")
+DECORATED = {"dagster": re.compile(r"@(?:\w+\.)?(?:asset|multi_asset|op|job)\b[^\n]*\n(?:\s*@[^\n]*\n)*\s*def\s+(\w+)"),
+             "prefect": re.compile(r"@(?:\w+\.)?flow\b[^\n]*\n(?:\s*@[^\n]*\n)*\s*def\s+(\w+)")}
+
+
+def yaml_list(text, key):
+    m = re.search(rf"^{key}:\s*\[([^\]]*)\]", text, re.M)
+    if m:
+        return [x.strip().strip("'\"") for x in m.group(1).split(",") if x.strip()]
+    m = re.search(rf"^{key}:\s*\n((?:\s+-\s*.+\n?)+)", text, re.M)
+    return [x.strip().strip("'\"") for x in re.findall(r"-\s*(.+)", m.group(1))] if m else []
+
+
+def dbt_projects(root, files):
+    """dbt projects: models by layer, sources, tests. Reads dbt_project.yml and model YAML only, never profiles.yml."""
+    out = []
+    reqs = (read(root / "requirements.txt") + read(root / "pyproject.toml")).lower()
+    adapters = sorted(set(re.findall(r"dbt-(snowflake|bigquery|postgres|redshift|databricks|duckdb|spark|trino|clickhouse|fabric|synapse)", reqs)))
+    for proj in [f for f in files if f.name == "dbt_project.yml"]:
+        text, base = read(proj), proj.parent
+        name = re.search(r"^name:\s*['\"]?([\w-]+)", text, re.M)
+        model_dirs = yaml_list(text, "model-paths") or ["models"]
+        test_dirs = yaml_list(text, "test-paths") or ["tests"]
+        layers, n_models, sources, generic = {}, 0, [], 0
+        for f in files:
+            try:
+                relm = f.relative_to(base)
+            except ValueError:
+                continue
+            top = relm.parts[0] if relm.parts else ""
+            if top in model_dirs and f.suffix in (".sql", ".py"):
+                n_models += 1
+                layer = relm.parts[1] if len(relm.parts) > 2 else "(root)"
+                layers[layer] = layers.get(layer, 0) + 1
+            if top in model_dirs and f.suffix in (".yml", ".yaml"):
+                y = read(f)
+                generic += len(DBT_TEST.findall(y))
+                block = re.search(r"^sources:\s*\n((?:[ \t]+.*\n?|\s*\n)+)", y, re.M)
+                if block:
+                    sources += re.findall(r"^[ \t]{2}-[ \t]*name:[ \t]*['\"]?([\w-]+)", block.group(1), re.M)
+        singular = 0
+        for f in files:
+            if f.suffix == ".sql":
+                try:
+                    singular += f.relative_to(base).parts[0] in test_dirs
+                except ValueError:
+                    pass
+        out.append({"name": name.group(1) if name else base.name, "path": str(base.relative_to(root)) or ".",
+                    "models": n_models, "layers": dict(sorted(layers.items(), key=lambda x: -x[1])),
+                    "sources": sorted(set(sources)), "generic_tests": generic, "singular_tests": singular,
+                    "adapters": adapters})
+    return out
+
+
+def data_work(root, files):
+    notebooks = [str(f.relative_to(root)) for f in files if f.suffix == ".ipynb"]
+    dags, decorated = [], {k: [] for k in DECORATED}
+    for f in files:
+        if f.suffix != ".py":
+            continue
+        text = read(f)
+        if "airflow" in text:
+            dags += [next(g for g in groups if g) for groups in DAG_ID.findall(text)]
+        for kind, pat in DECORATED.items():
+            if kind in text:
+                decorated[kind] += pat.findall(text)
+    return {"notebooks": notebooks, "dbt": dbt_projects(root, files), "airflow_dags": sorted(set(dags)),
+            "dagster": sorted(set(decorated["dagster"])), "prefect_flows": sorted(set(decorated["prefect"])),
+            "sql_files": sum(1 for f in files if f.suffix == ".sql")}
 
 
 def env_names(root, files):
@@ -277,6 +356,7 @@ def build(root):
         "commands": cmds,
         "routes": routes(root, files),
         "data": {"sql_tables": tables, "models": models},
+        "data_work": data_work(root, files),
         "env": {"declared": declared, "used_but_undeclared": undeclared},
         "tests": {"files": len(tests), "sample": tests[:10]},
         "ci": ci,
@@ -305,6 +385,26 @@ def render(m):
             lines.append(f"- SQL tables ({len(data['sql_tables'])}): " + ", ".join(t["name"] for t in data["sql_tables"][:60]))
         if data["models"]:
             lines.append(f"- Models ({len(data['models'])}): " + ", ".join(f"{x['name']} ({x['kind']})" for x in data["models"][:60]))
+        lines.append("")
+    dw = m.get("data_work") or {}
+    if dw.get("notebooks") or dw.get("dbt") or dw.get("airflow_dags") or dw.get("dagster") or dw.get("prefect_flows"):
+        lines += ["## Data work"]
+        for p in dw.get("dbt", []):
+            layers = ", ".join(f"{k} {v}" for k, v in p["layers"].items()) or "none"
+            lines.append(f"- dbt project `{p['name']}` at `{p['path']}`: {p['models']} models ({layers}); "
+                         f"{len(p['sources'])} sources; {p['generic_tests']} generic and {p['singular_tests']} singular tests"
+                         + (f"; adapter {', '.join(p['adapters'])}" if p["adapters"] else ""))
+            if p["sources"]:
+                lines.append(f"  - Sources: {', '.join(p['sources'][:30])}")
+        if dw.get("airflow_dags"):
+            lines.append(f"- Airflow DAGs ({len(dw['airflow_dags'])}): {', '.join(dw['airflow_dags'][:30])}")
+        if dw.get("dagster"):
+            lines.append(f"- Dagster assets and jobs ({len(dw['dagster'])}): {', '.join(dw['dagster'][:30])}")
+        if dw.get("prefect_flows"):
+            lines.append(f"- Prefect flows ({len(dw['prefect_flows'])}): {', '.join(dw['prefect_flows'][:30])}")
+        if dw.get("notebooks"):
+            lines.append(f"- Notebooks ({len(dw['notebooks'])}): " + ", ".join(f"`{n}`" for n in dw["notebooks"][:20]))
+        lines.append(f"- SQL files: {dw.get('sql_files', 0)}. Warehouse credentials live in `profiles.yml` or env vars and are never read.")
         lines.append("")
     if m["env"]["declared"] or m["env"]["used_but_undeclared"]:
         lines += ["## Environment variables (names only)",

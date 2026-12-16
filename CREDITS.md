@@ -39,6 +39,10 @@ Both projects were vetted against exact commits before anything was taken; the r
 
 `skills/ui-floor/scripts/ui_check.py` is original: a standard-library pattern checker for the UI floor, not a port of Impeccable's detector.
 
+## Data work in v1.5
+
+`analysis-loop`, `data-checks`, `data_check.py`, `nb_check.py` and the `data-analyst` template are original. They follow widely shared practice: dbt's test types (`unique`, `not_null`, `accepted_values`, `relationships`), layer names (staging, intermediate, marts) and source freshness from [dbt-labs/dbt-core](https://github.com/dbt-labs/dbt-core) (Apache-2.0), and the analyst's usual checks for grain, join fan-out, reconciliation and Simpson's paradox. Recommended, not bundled, after vetting (`docs/vetting/data-tools.md`): [Anthropic's data plugin](https://github.com/anthropics/knowledge-work-plugins) (Apache-2.0), [dbt-mcp](https://github.com/dbt-labs/dbt-mcp) (Apache-2.0), [SQLFluff](https://github.com/sqlfluff/sqlfluff) (MIT) and [nbstripout](https://github.com/kynan/nbstripout) (MIT).
+
 Recommended rather than built (see `docs/evolution/REPOSITORY-RESEARCH.md`): oraios/serena for symbol-level code intelligence, dagger/container-use for isolated lanes with services, mem0, letta and graphiti when a knowledge base outgrows files, Langfuse for production AI tracing.
 
 The specialist agent templates in `skills/overseer/templates/agents/` started from a community agent pack and were rewritten to the Overseer's standards: valid Claude Code frontmatter, a project-context block the Overseer fills in, and verification gates.

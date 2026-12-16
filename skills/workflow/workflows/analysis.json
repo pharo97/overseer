@@ -1,0 +1,24 @@
+{
+  "name": "analysis",
+  "version": 1,
+  "description": "One analysis card from question to logged answer: pinned question and definitions, query, sanity checks, a script that recomputes the headline number, an independent judge of the conclusion, owner review. The analyst never grades their own numbers.",
+  "inputs": ["card", "owner", "acceptance"],
+  "command_vars": ["acceptance"],
+  "steps": [
+    {"id": "question", "agent": "lead", "does": "Write team/analyses/{{card}}.md with the analysis-loop skill: question, the decision it feeds, metric, grain, population, window and time zone, comparison, and what would change your mind. Definitions the owner must choose go to them first.",
+     "verify": "test -s team/analyses/{{card}}.md"},
+    {"id": "directive", "agent": "lead", "depends_on": ["question"],
+     "does": "Directive with owned paths and an acceptance script that reruns the saved query, asserts the headline number with data_check.py, and runs nb_check.py on any notebook. Committed before analysis starts.",
+     "verify": "test -s team/directives/{{card}}.md"},
+    {"id": "analyse", "agent": "{{owner}}", "depends_on": ["directive"], "retries": 2,
+     "does": "Fresh dispatch of the analyst: find the data, query from files in the repo, run the data-checks sanity checks, write the answer with confidence and caveats into the analysis file. On a retry, the judge's report.",
+     "verify": "{{acceptance}}"},
+    {"id": "judge", "agent": "judge", "depends_on": ["analyse"], "on_fail": "analyse",
+     "does": "The judge runs the acceptance script, then checks what a script cannot: definitions match the question, checks were really run, caveats are honest, the answer follows from the numbers. Writes team/reports/{{card}}-judge.md with PASS or FAIL.",
+     "verify": "test -s team/reports/{{card}}-judge.md"},
+    {"id": "owner-review", "agent": "owner", "depends_on": ["judge"], "when": "autonomy != autopilot", "gate": "owner",
+     "does": "Show the owner the answer, its confidence and what it means for their decision, in plain words."},
+    {"id": "log", "agent": "lead", "depends_on": ["owner-review"],
+     "does": "Task log entry with the answer in one line; reusable definitions into the metric layer or team/knowledge/metrics.md; one commit; update team/OVERSEER.md."}
+  ]
+}

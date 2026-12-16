@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0
+
+The Overseer for data people. Run `/overseer` in a pipeline repo, a dbt project or a folder of notebooks and it understands what it is looking at, plans in questions and contracts instead of features, and gates every card on a check that exits 0 or 1.
+
+- **Detection:** the scanner recognises dbt (and its adapter), Airflow, Dagster, Prefect, SQLMesh, dlt, Great Expectations, Soda, Looker, notebooks, Spark, DuckDB, Polars, warehouse SDKs, and the presence (never the contents) of `profiles.yml`.
+- **Project map "Data work" section:** dbt models by layer, sources, generic and singular tests, adapter; Airflow DAG ids; Dagster assets and jobs; Prefect flows; notebooks; `dbt build` and `dbt test` as commands; `sqlfluff lint` when configured.
+- **`data-checks` skill** with two read-only standard-library tools: `data_check.py` (`diff` two CSV results by key with tolerance, `profile` without printing text values, `assert` row counts, uniqueness, not-null and headline numbers) and `nb_check.py` (secrets in code or outputs without echoing them, out-of-order or unrun cells, saved errors, personal paths, credentials in connection strings; warnings for bulky outputs, installs and missing narrative).
+- **`analysis-loop` skill** and an `analysis` workflow: question and decision first, definitions before results, sanity checks, answer with confidence and caveats, an acceptance script that recomputes the headline number, and a judge of the conclusion.
+- **`data-analyst` agent template** (26 templates); `data-engineer` now works on dev targets, ends every card in a data check, and proves idempotency with a diff.
+- **Overseer Mode:** a data situation with its own questions (environments, audience, personal data), recon that traces lineage without querying the warehouse, a data Phase 0, data checks at phase gates, and the tools copied to `team/tools/`.
+- **Guard hook:** asks before production dbt runs, `--full-refresh`, BigQuery deletes and overwrites, cloud storage deletes, Airflow triggers, backfills and resets, `UPDATE` without `WHERE`, `MERGE`, `CREATE OR REPLACE TABLE` and `INSERT OVERWRITE`.
+- **Vetted and recommended:** Anthropic's data plugin, dbt-mcp, SQLFluff and nbstripout (`docs/vetting/data-tools.md`), with install commands and cautions in the catalog.
+- ADR 0006. 77 tests (11 new).
+
 ## 1.4.0
 
 Design intelligence, on demand. Two design toolkits were vetted and their best ideas adopted in the Overseer's own words; neither is bundled. Projects without a UI pay nothing.
