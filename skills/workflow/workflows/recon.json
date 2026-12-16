@@ -1,0 +1,15 @@
+{
+  "name": "recon",
+  "version": 1,
+  "description": "Overseer Mode stage 3: deterministic scan and map first, then read-only agents in parallel, then one synthesis.",
+  "steps": [
+    {"id": "scan", "agent": "lead", "does": "overseer_scan.py . --json .overseer/scan.json", "verify": "test -s .overseer/scan.json"},
+    {"id": "map", "agent": "lead", "does": "project_map.py . --if-stale", "verify": "test -s .overseer/project-map.json"},
+    {"id": "audit", "agent": "overseer", "depends_on": ["scan", "map"], "when": "has_setup", "does": "One auditor per area that exists."},
+    {"id": "explore", "agent": "Explore", "depends_on": ["map"], "when": "has_code", "does": "Explain what the code does, briefed with team/PROJECT-MAP.md."},
+    {"id": "scout", "agent": "scout", "depends_on": ["scan"], "does": "One scout per tooling need."},
+    {"id": "research", "agent": "researcher", "depends_on": ["scan"], "does": "One researcher per knowledge gap; cited files in team/knowledge/."},
+    {"id": "synthesize", "agent": "lead", "depends_on": ["audit", "explore", "scout", "research"],
+     "does": "Merge findings into the brief and plan inputs; tell the owner what was found in plain words."}
+  ]
+}

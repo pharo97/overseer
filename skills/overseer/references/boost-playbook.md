@@ -1,6 +1,6 @@
 # Boost playbook
 
-Each boost: trigger (what the audit found), action, verification. Apply only approved boosts, smallest first.
+Each boost: trigger (what the audit found), action, verification. Apply only approved boosts, smallest first. Any boost that edits an agent follows the `agent-eval` upgrade protocol when that agent has eval cases: baseline, change, candidate, keep only on IMPROVED (or UNCHANGED and simpler).
 
 | Trigger | Boost | Verify |
 |---|---|---|
@@ -8,7 +8,9 @@ Each boost: trigger (what the audit found), action, verification. Apply only app
 | `CLAUDE.md` over 200 lines | Move path-specific parts to nested files or `.claude/rules/` with `paths:`; move long knowledge to skills | Line count; nothing lost (diff) |
 | Diverging `CLAUDE.md` and `AGENTS.md` | Make `AGENTS.md` canonical, `CLAUDE.md` a pointer with `@AGENTS.md` | Both load; no duplicate rules |
 | Cursor rules only | Port live rules into `.claude/rules/` | Each rule maps to a file |
-| Generic or bloated agents | Upgrade in place to the seven-section standard with project context; trim to under 200 lines | Scanner shows no missing sections |
+| Generic or bloated agents | Upgrade in place to the seven-section standard with project context; trim to under 200 lines | Scanner shows no missing sections; `agent-eval compare` is not REGRESSED |
+| An agent the judge keeps failing | Write eval cases from its failures (`agent-eval`), then change one thing at a time | `agent-eval compare` says IMPROVED |
+| Two agents with overlapping jobs | Merge into one, keep the stronger one's cases as regression cases | Merged agent passes both sets |
 | Missing owner for a surface | Forge from templates | Scanner; dry-run dispatch on a tiny task |
 | Builder judges itself | Add the `judge` agent; route verification to it | One card judged by a separate agent |
 | Untriggerable skills | Rewrite descriptions with "Use when" triggers | Scanner clean |

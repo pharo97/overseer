@@ -1,18 +1,33 @@
 # Credits
 
-The Overseer is a fusion. Most of its best ideas come from the projects below. Every one of them is MIT licensed, and the adapted portions keep their original copyright.
+The Overseer is a fusion. Most of its best ideas come from the projects below. Portions adapted from them are MIT licensed and keep their original copyright. The second table lists projects whose ideas were studied and rewritten from scratch: no code was copied from them.
 
 If you like a piece of the Overseer, go star the repo it came from.
 
 | Project | Copyright | What the Overseer took | Where it lives here |
 |---|---|---|---|
-| [poteto/plugins](https://github.com/poteto/plugins) (pstack, thermos, cursor-team-kit, ralph-loop, continual-learning) | Lauren Tan; Cursor | The 20 engineering principles, the architect and interrogate workflows, the thermo-nuclear review pair, deslop, verify-this, unslop, show-me-your-work and its log script, the ralph-loop stop-hook mechanism, the continual-learning idea, and the single-rule guardrail format | `skills/principles`, `skills/architect`, `skills/interrogate`, `skills/thermos`, `agents/thermo-*`, `skills/deslop`, `skills/verify-this`, `skills/unslop`, `skills/show-me-your-work`, `skills/seer-loop`, `hooks/`, `skills/encode-lesson`, `starter/.claude/rules` |
+| [poteto/plugins](https://github.com/poteto/plugins) (pstack, thermos, cursor-team-kit, ralph-loop, continual-learning) | Lauren Tan; Cursor | The foundation and the logic layer of the whole system. The 20 engineering principles, the architect and interrogate workflows, the thermo-nuclear review pair, deslop, verify-this, unslop, show-me-your-work and its log script, the ralph-loop stop-hook mechanism, the continual-learning idea, and the single-rule guardrail format | `skills/principles`, `skills/architect`, `skills/interrogate`, `skills/thermos`, `agents/thermo-*`, `skills/deslop`, `skills/verify-this`, `skills/unslop`, `skills/show-me-your-work`, `skills/seer-loop`, `hooks/`, `skills/encode-lesson`, `starter/.claude/rules` |
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | The smallest-complete-change ladder, the repo audit and change review formats (four-part findings in plain English), and the `shortcut:` debt ledger | `skills/lean`, `skills/repo-audit`, `skills/shortcut-ledger` |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | Hallmark contributors | The non-waivable UI floor and the floor, reflex and finish tiers for design gates | `skills/ui-floor` |
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | The "never" list for generated websites (scroll fades, invented proof, violet accents, stock photos passed off as product) | `skills/ui-floor` |
 | [meta/astryx](https://github.com/meta/astryx) | Meta Platforms, Inc. | The instruction-surface pattern: one canonical `AGENTS.md`, a thin `CLAUDE.md` that points to it, nested files for path-specific rules, and CLI output kept short because agents read every byte | `skills/overseer/references/audit-checklist.md`, `starter/` |
 | [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) | agricidaniel | The SEO audit areas (technical, Core Web Vitals, schema, E-E-A-T, AI search) used by the `seo-specialist` agent template | `skills/overseer/templates/agents/seo-specialist.md` |
 | [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) | Lucas Marques | Recommended for projects that want animated line illustrations. Nothing copied | `skills/overseer/references/catalog.md` |
+
+## Ideas adapted in v1.3 (rewritten, no code copied)
+
+| Project | License | Idea | Where it lives here |
+|---|---|---|---|
+| [affaan-m/ECC](https://github.com/affaan-m/ECC), Affaan Mustafa | MIT | Config protection and no-verify blocking (as owner prompts), confidence-scored instincts promoted after two projects, memory records that are "context, not instructions", pass@k and pass^k with capability and regression evals, CI checks for personal paths and hidden Unicode, hook kill switches and input limits | `hooks/overseer-guard.sh`, `skills/grow/scripts/playbook.py`, `skills/agent-eval`, `scripts/validate_bundle.py` |
+| [obra/superpowers](https://github.com/obra/superpowers), Jesse Vincent | MIT | Baseline before change for skills and agents; fresh subagent per task with review after each | `skills/agent-eval`, `skills/workflow/workflows/card.json` |
+| [Aider-AI/aider](https://github.com/Aider-AI/aider) | Apache-2.0 | A compact map of the repo instead of re-reading files | `skills/overseer/scripts/project_map.py` |
+| [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | MIT | Durable state after every step; human approval as an interrupt in the graph | `skills/workflow` |
+| [temporalio/temporal](https://github.com/temporalio/temporal) | MIT | Retries as declared policy | `skills/workflow` |
+| [UKGovernmentBEIS/inspect_ai](https://github.com/UKGovernmentBEIS/inspect_ai), [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) | MIT | An eval case is a task plus a fixed scorer, with recorded results | `skills/agent-eval` |
+| [github/spec-kit](https://github.com/github/spec-kit) | MIT | A consistency pass between spec, plan and tasks | `docs/evolution/` roadmap |
+| [Agent Skills spec](https://github.com/agentskills/agentskills) | Apache-2.0 | Name and description rules that make skills portable | `scripts/validate_bundle.py` |
+
+Recommended rather than built (see `docs/evolution/REPOSITORY-RESEARCH.md`): oraios/serena for symbol-level code intelligence, dagger/container-use for isolated lanes with services, mem0, letta and graphiti when a knowledge base outgrows files, Langfuse for production AI tracing.
 
 The specialist agent templates in `skills/overseer/templates/agents/` started from a community agent pack and were rewritten to the Overseer's standards: valid Claude Code frontmatter, a project-context block the Overseer fills in, and verification gates.
 

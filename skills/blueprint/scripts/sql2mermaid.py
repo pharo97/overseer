@@ -79,7 +79,14 @@ def main(paths):
     print(f"{len(tables)} tables, {len(rels)} foreign keys", file=sys.stderr)
 
 
+USAGE = "usage: sql2mermaid.py <file-or-dir> [...] > team/ERD.mermaid"
+
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("usage: sql2mermaid.py <file-or-dir> [...]")
-    main(sys.argv[1:])
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help"):
+        print(USAGE)
+        sys.exit(0 if args else 2)
+    missing = [a for a in args if not pathlib.Path(a).exists()]
+    if missing:
+        sys.exit(f"sql2mermaid: no such file or directory: {', '.join(missing)}")
+    main(args)

@@ -1,0 +1,17 @@
+{
+  "name": "agent-upgrade",
+  "version": 1,
+  "description": "Change an agent only with evidence: cases, baseline, one change, candidate, compare. Revert on REGRESSED.",
+  "inputs": ["agent"],
+  "steps": [
+    {"id": "cases", "agent": "judge", "does": "Write 5 to 10 eval cases for {{agent}} from its failures and contract (agent-eval skill). The agent under test never writes them.",
+     "verify": "ls team/evals/{{agent}}/*.json"},
+    {"id": "baseline", "agent": "lead", "depends_on": ["cases"], "does": "Three fresh trials per case with the current agent file; evalkit check after each."},
+    {"id": "change", "agent": "lead", "depends_on": ["baseline"], "gate": "owner", "retries": 2,
+     "does": "One change to the agent file. Show the owner the diff."},
+    {"id": "candidate", "agent": "lead", "depends_on": ["change"], "does": "Three fresh trials per case with the changed agent."},
+    {"id": "compare", "agent": "lead", "depends_on": ["candidate"], "on_fail": "change",
+     "does": "evalkit compare {{agent}}. IMPROVED or UNCHANGED-and-simpler: done. REGRESSED: revert the file, then fail with the reason to try another change. INCONCLUSIVE: more trials."},
+    {"id": "log", "agent": "lead", "depends_on": ["compare"], "does": "Task log entry with the verdict and numbers."}
+  ]
+}

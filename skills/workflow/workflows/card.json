@@ -1,0 +1,26 @@
+{
+  "name": "card",
+  "version": 1,
+  "description": "One card from directive to logged commit: build, cleanup, independent judge, optional security review and owner review. The builder never judges itself.",
+  "inputs": ["card", "owner", "acceptance"],
+  "command_vars": ["acceptance"],
+  "steps": [
+    {"id": "directive", "agent": "lead", "does": "Write team/directives/{{card}}.md with the directive skill: scope, owned paths, acceptance command, how it will be checked.",
+     "verify": "test -s team/directives/{{card}}.md"},
+    {"id": "build", "agent": "{{owner}}", "depends_on": ["directive"], "retries": 2,
+     "does": "Fresh dispatch of the owning agent with the directive path, owned paths, and on a retry the judge's report. Ends with a task log entry.",
+     "verify": "{{acceptance}}"},
+    {"id": "cleanup", "agent": "deslop", "depends_on": ["build"],
+     "does": "Fresh agent runs the deslop skill on the diff only. Behaviour-neutral.",
+     "verify": "{{acceptance}}"},
+    {"id": "judge", "agent": "judge", "depends_on": ["cleanup"], "on_fail": "build",
+     "does": "The judge agent runs acceptance, full checks, scope and spec guards; writes team/reports/{{card}}-judge.md with PASS or FAIL. Lead calls done on PASS, fail with the report on FAIL.",
+     "verify": "test -s team/reports/{{card}}-judge.md"},
+    {"id": "security", "agent": "thermos", "depends_on": ["judge"], "when": "sensitive", "on_fail": "build",
+     "does": "Two adversarial reviewers (thermos) for changes touching auth, money or personal data. Real findings fail the step."},
+    {"id": "owner-review", "agent": "owner", "depends_on": ["security"], "when": "autonomy != autopilot", "gate": "owner",
+     "does": "Show the owner what changed in plain words (and a screenshot or URL when visible)."},
+    {"id": "log", "agent": "lead", "depends_on": ["owner-review"],
+     "does": "Task log entry (log-task.sh), one commit as the undo point, update team/OVERSEER.md."}
+  ]
+}

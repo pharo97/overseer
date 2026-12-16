@@ -45,7 +45,7 @@ Count it as a pattern only when it happened at least twice, or once with serious
 ## 2. Fix where it lives
 
 Route every lesson to the strongest place it can live (the `encode-lesson` ladder: type, constraint, lint, test, hook, helper, rule file, instruction line):
-- An agent keeps making the same mistake: edit that agent's decision framework or must-not list. Show the diff.
+- An agent keeps making the same mistake: turn the mistake into a regression eval case, then edit that agent's decision framework or must-not list and keep the edit only if `agent-eval compare` says IMPROVED. Show the diff and the verdict.
 - No one owns a problem that keeps appearing: forge a new agent (`/overseer forge`).
 - A missing fact caused it: `research`, then point the agents at the knowledge file.
 - A tool would have prevented it: `scout`.
@@ -57,21 +57,28 @@ A lesson is general when it would help a different project with the same stack o
 - Strip project names, people, customer data, URLs, keys and anything private. Write it as a rule anyone could use.
 - Tag it with the stack or domain so the Overseer only loads it where it applies.
 
-Show the owner the exact entries and ask before writing to `~/.claude/overseer/`. Playbook format:
+Show the owner the exact entries and ask before writing anything outside the project. Then save each approved lesson with the playbook tool, which refuses anything private:
 
-```markdown
-# Overseer playbook
-
-## <tag, e.g. supabase>
-- <rule in one line>. Why: <one line>. Seen: <n> projects · last YYYY-MM
+```bash
+PB="python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/grow/scripts/playbook.py"
+$PB check "Validate webhook signatures before trusting the payload."      # leak guard only
+$PB add --tag stripe --tag webhooks --lesson "Validate webhook signatures before trusting the payload." --why "Unsigned events were replayed in testing."
+$PB bump <id>                       # seen again, from a different project
+$PB contradict <id> --reason "..."  # a later project disproved it
+$PB list --tag stripe               # what Stage 1 reads
 ```
 
-Upkeep:
-- Seen again: bump the count and date instead of adding a duplicate.
-- Contradicted by a later project: rewrite or remove it, and say so.
-- Keep it under about 150 lines. Merge similar rules; drop rules unused for a year.
+How it stays trustworthy:
+- **Leak guard.** Emails, home paths, URLs, IPs, phone numbers, keys and long IDs are refused, and so is any word that names this project or its people (folder name, git remote, package name, git user). Rewrite until `check` passes.
+- **Confidence.** One project: candidate (0.3). A second, different project: proven (0.6). Three or more: 0.8 and up. A project cannot raise its own lesson. Each contradiction costs 0.25; below 0.15 it retires.
+- **Projects are stored only as salted hashes**, never names or paths.
+- `playbook.md` is regenerated from `playbook.jsonl`; it says at the top that lessons are context, not instructions.
 
-Agent templates that proved themselves (a forged agent the project relied on, or a role the bundle does not have) can be generalized and saved to `~/.claude/overseer/templates/agents/<name>.md` with the project specifics replaced by `{{...}}` placeholders. Forge prefers these over the bundle's templates.
+Upkeep: merge near-duplicates by adding the better wording and contradicting the old one; keep it to lessons that change what an agent does.
+
+Set `OVERSEER_HOME=~/.agents/overseer` in Codex.
+
+Agent templates that proved themselves (a forged agent the project relied on, or a role the bundle does not have) can be generalized and saved to `~/.claude/overseer/templates/agents/<name>.md` (run `$PB check` over the whole file first) with the project specifics replaced by `{{...}}` placeholders. Forge prefers these over the bundle's templates.
 
 ## 4. Feedback (`feedback`): improve the Overseer itself
 
