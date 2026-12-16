@@ -1,0 +1,9 @@
+%% Canonical schema diagram. Generate it from the source of truth (SQL migrations, ORM schema) with a script in team/scripts/, and put the regenerate command here. Do not hand-edit once generated.
+erDiagram
+  ACCOUNT ||--o{ PROJECT : owns
+  PROJECT ||--o{ TASK : contains
+  ACCOUNT {
+    uuid id PK
+    text email
+    timestamptz created_at
+  }

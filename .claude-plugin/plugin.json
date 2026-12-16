@@ -1,0 +1,10 @@
+{
+  "name": "overseer",
+  "version": "1.0.0",
+  "description": "Audits a project's Claude Code setup (CLAUDE.md, agents, skills, plugins, hooks, loops), grades it, then upgrades it: fixes broken loops, removes AI slop, installs review and verification gates, and builds project-specific specialist agents.",
+  "author": { "name": "pharo97" },
+  "homepage": "https://github.com/pharo97/overseer",
+  "repository": "https://github.com/pharo97/overseer",
+  "license": "MIT",
+  "keywords": ["audit", "agents", "skills", "code-review", "deslop", "verification", "loops", "starter-kit"]
+}

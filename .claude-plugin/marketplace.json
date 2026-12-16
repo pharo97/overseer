@@ -1,0 +1,13 @@
+{
+  "name": "overseer",
+  "owner": { "name": "pharo97" },
+  "metadata": { "description": "The Overseer: review, grade and upgrade any project's Claude Code setup." },
+  "plugins": [
+    {
+      "name": "overseer",
+      "source": "./",
+      "description": "Audit, grade and upgrade a project's Claude Code agents, skills, plugins, hooks and loops.",
+      "version": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Overseer working files
+.overseer/
+.claude/overseer/
+.claude/settings.local.json

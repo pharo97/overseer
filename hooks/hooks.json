@@ -1,0 +1,16 @@
+{
+  "description": "Overseer bounded-loop: continues a capped loop started with the bounded-loop skill. Inactive unless .claude/overseer/loop.md exists.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/bounded-loop-stop.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

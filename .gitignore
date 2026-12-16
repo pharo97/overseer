@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+.overseer/
+.claude/overseer/
+.claude/settings.local.json
+.env*
