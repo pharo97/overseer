@@ -16,7 +16,7 @@ The Overseer is a massive fusion of some of the best Claude Code repos out there
 
 One command. The Overseer takes over.
 
-**New in 1.5:** the Overseer now works for data work too: dbt projects, Airflow and Dagster pipelines, notebooks and analyses, with checks that prove a number or a table is right. **New in 1.4:** design direction and a UI floor check for anything with screens. See the [changelog](CHANGELOG.md).
+**New in 1.6:** the Overseer picks the right agents, skills, flows, loops and plugins for *your* project, gets smarter every time you run it, and has a new mode, `/overseer revamp`, for the site you already have. See the [changelog](CHANGELOG.md).
 
 ---
 
@@ -33,6 +33,42 @@ You might have an idea and an empty folder. You might have a repo you downloaded
 7. **Shows you.** At the end of each phase you get something to click (or an answer you can act on, or a table you can trust), plus a founder briefing: where we are, what is done, what is next, what it needs from you.
 
 Close your laptop, come back tomorrow, and it picks up where it left off.
+
+### It brings the right kit
+
+A design project and a data pipeline should not get the same help. The Overseer reads your project, matches it against its own directory, and shows you a short list with a reason beside every item: the agents to build, the skills to use, the checks to copy in, and the plugins worth installing (you install them, never it).
+
+It also tells you when work deserves more than a prompt:
+
+- An **agentic flow** when several roles have to work in order, with a check or your approval in between.
+- A **loop** when the same small fix repeats and a command can say "done". Never "until it looks good".
+- **Neither**, when just doing it is better. That is most of the time, and it will say so.
+
+### Run it again. And again.
+
+Every run is remembered in `team/evolution.jsonl`. The next `/overseer` opens with a comparison: what got better, what slipped, whether the things you agreed to last time actually helped, and what you agreed to and never did. Then it picks **one** thing to improve. What did not help gets dropped. What you turned down stays turned down unless something new makes it worth asking again.
+
+```mermaid
+flowchart LR
+    A["/overseer"] --> B["Scan and match<br/>the kit for this project"]
+    B --> C["Compare with last run<br/>better, worse, not done"]
+    C --> D["One focus<br/>you approve it"]
+    D --> E["Do it, check it"]
+    E --> F["Record the run<br/>numbers, decisions, reasons"]
+    F -. "next time starts here" .-> A
+```
+
+### Revamp the site you already have
+
+`/overseer revamp` is for people with a site that works but looks dated, generic or confusing. It records the design you really have, reviews the look and the flow separately, and then asks you one question:
+
+| You choose | What changes | What stays |
+|---|---|---|
+| **Keep my direction and colours** | Layout, flow, hierarchy, motion | Your palette, fonts and personality |
+| **Make something new** | The whole look, picked from two or three directions | Your content, pages and links |
+| **Simply upgrade it** | Type, spacing, motion, phone layout, accessibility | Your look and your flow |
+
+Then it builds page by page, shows you the most important page first, and proves it kept its word: a check fails if a new colour sneaks into a "keep", if the old brand lingers in a "new", or if a page or a focus style quietly disappears.
 
 ### It learns and grows
 
@@ -93,7 +129,9 @@ Point it at a pipeline repo, a dbt project or a folder of notebooks and it knows
 
 Apps built by AI tend to look the same: purple gradients, three identical feature cards, an emoji for every icon. For anything with screens, the Overseer settles the look during planning, not card by card. It gives every screen a job (persuade, operate, read, or experience), sets how bold, how animated and how dense it should be, offers you two or three directions, and writes your pick to `DESIGN.md` in the open format other design tools also read. Then every UI card has to pass a floor check that fails the card on things like missing focus styles, no reduced-motion fallback, or hard-coded colours, and every UI phase gets a scored design audit at the gate.
 
-Want to go deeper? The Overseer has vetted two design toolkits and will recommend them when your project needs them: **ui-ux-pro-max** for choosing a direction, **Impeccable** for critique and polish. It tells you exactly what each one installs (Impeccable adds hooks on every edit) before you decide.
+The `ui-craft` skill covers the part people feel but cannot name: what should move and for how long, menus that open from the button you pressed, layouts that survive a very long name. When you correct the same thing twice, it becomes a rule in `DESIGN.md`.
+
+Want to go deeper? The Overseer has vetted four design toolkits and recommends one when your project needs it: **ui-ux-pro-max** for choosing a direction, **emil** for motion and feel, **interfaces** or **Impeccable** for review and polish. It tells you exactly what each one installs (Impeccable adds hooks on every edit) before you decide.
 
 ### What you end up with
 
@@ -104,6 +142,8 @@ team/
   BUILD-PLAN.md        decisions, open questions, who owns which folders
   PHASES.md            phases and cards, each with a gate you approve
   TASK_LOG.md          what is actually done, one entry per agent run
+  EVOLUTION.md         every Overseer run: what changed, what helped, what is next
+  revamp/              before and after records (revamps)
   LOOP.md              how the team builds and checks work
   OWNER-INPUTS.md      the accounts and keys only you can create, step by step
   architecture/        decisions and Mermaid diagrams
@@ -128,13 +168,15 @@ AGENTS.md, CLAUDE.md   lean instructions every agent reads
 ```mermaid
 flowchart TD
     A["You type /overseer"] --> B{"Has it been here before?<br/>team/OVERSEER.md"}
-    B -- "yes" --> R["Resume at the saved stage"]
+    B -- "yes, work is open" --> R["Resume at the saved stage"]
+    B -- "yes, nothing open" --> EV["Evolve pass<br/>compare, pick one focus"] --> G
     B -- "no" --> C["1. Arrive<br/>scan files, setup, code"]
     C --> D{"What are you starting from?"}
     D -- "an idea" --> E["2. Understand<br/>a few plain questions"]
     D -- "a downloaded repo" --> S["Safety read of scripts<br/>and dependencies"] --> E
     D -- "a half-built app" --> E
     D -- "already structured" --> R
+    D -- "a site to revamp" --> RV["Record the design, review look and flow,<br/>ask: keep, new or upgrade"] --> G
     D -- "a pipeline, dbt project<br/>or notebooks" --> DT["Find the dev target,<br/>map lineage and tests"] --> E
     E --> F["3. Recon<br/>auditors, code mapper and<br/>researchers run in parallel"]
     F --> G["4. Plan<br/>brief, phases, decisions,<br/>diagrams, owner inputs"]
@@ -144,7 +186,7 @@ flowchart TD
     I --> J["6. Build<br/>card by card"]
     R --> J
     J --> K["7. Phase gate<br/>QA, demo, founder briefing"]
-    K --> L{"Continue?"}
+    K --> RR["Record the run"] --> L{"Continue?"}
     L -- "next phase" --> J
     L -- "done" --> M["Version one shipped"]
 ```
@@ -192,7 +234,7 @@ flowchart TB
             P1["Plan: blueprint, directive,<br/>task-log, build-loop, research"]
             P2["Review: thermos, interrogate,<br/>code-review, verify-this"]
             P3["Clean: deslop, unslop, lean,<br/>repo-audit, encode-lesson, principles"]
-            P4["Craft: design-direction, ui-floor, testing,<br/>debugging, spec-writing, release-checklist, game-dev-loop"]
+            P4["Craft: design-direction, revamp, ui-craft, ui-floor, testing,<br/>debugging, spec-writing, release-checklist, game-dev-loop"]
             P5["Grow: scout, grow"]
             P7["Data: analysis-loop, data-checks"]
             P6["Prove and run: agent-eval, workflow"]
@@ -204,6 +246,8 @@ flowchart TB
             T4["playbook.py memory"]
             T5["ui_check.py floor check"]
             T6["data_check.py, nb_check.py"]
+            T7["kit.py matching, runs.py ledger"]
+            T8["design_read.py revamp proof"]
         end
         TP["26 agent templates<br/>loaded only when forged"]
         subgraph HK["Hooks"]
@@ -253,6 +297,8 @@ Already know what you are doing? Every piece works on its own.
 
 | Command | What happens |
 |---|---|
+| `/overseer revamp` | Redesign or upgrade an existing site: keep the direction, make something new, or simply upgrade (`rvamp` works too) |
+| `/overseer evolve` | Compare with the last run and improve one thing |
 | `/overseer status` | Founder briefing |
 | `/overseer pause` | Stop steering new sessions; `/overseer` resumes |
 | `/overseer bless` | Audit and grade your setup, no takeover |
@@ -268,11 +314,14 @@ Already know what you are doing? Every piece works on its own.
 | `/analysis-loop "did the new checkout raise conversion?"` | One careful analysis: definitions first, sanity checks, an answer with confidence, a script that reproduces it |
 | `/data-checks pipeline` | The pass/fail checks for a model or pipeline card (tests, reconciliation, idempotency, refactor diff) |
 | `/design-direction` | Pick a visual direction for anything with screens and write `DESIGN.md` |
+| `/ui-craft review` | Polish review: motion, type, layout, copy. Also `variants`, `stress` and `learn` |
 | `python3 data_check.py diff before.csv after.csv --key id` | Prove a refactor did not change the data (exit 0 or 1) |
 | `python3 nb_check.py notebooks/` | Notebooks rerun cleanly, no secrets, no saved errors |
 | `python3 ui_check.py scan src/` | The UI floor: focus, reduced motion, tokens, no `transition: all` |
+| `python3 ui_check.py removed --base main` | Accessibility a change quietly deleted |
+| `python3 design_read.py read src/` | Your real palette, fonts, sizes and near-duplicates |
 
-With the plugin installed, skills may appear as `/overseer:<name>` (for example `/overseer:analysis-loop`). The three Python checkers need only Python 3: they live in the plugin under `skills/data-checks/scripts/` and `skills/ui-floor/scripts/`, and Overseer Mode copies them into your project's `team/tools/` so your checks and CI can run them.
+With the plugin installed, skills may appear as `/overseer:<name>` (for example `/overseer:analysis-loop`). The Python checkers need only Python 3: they live in the plugin under `skills/data-checks/scripts/`, `skills/ui-floor/scripts/` and `skills/revamp/scripts/`, and Overseer Mode copies them into your project's `team/tools/` so your checks and CI can run them.
 
 ### Get blessed
 
@@ -346,6 +395,7 @@ Templates are not loaded until the Overseer forges them into your project, so 26
 | `analysis-loop` | For data questions: the question and the decision it feeds, definitions before results, sanity checks, an answer with confidence and caveats, and a script that recomputes the headline number |
 | `data-checks` | Pass/fail checks for analyses, pipelines, dbt models and notebooks, with `data_check.py` (diff, profile, assert on CSV results) and `nb_check.py` |
 | `design-direction` | For anything with screens: a mode per screen, three dials, two or three directions to pick from, written to `PRODUCT.md` and `DESIGN.md` in the open DESIGN.md format |
+| `revamp` | For an existing site: record it, review look and flow, choose keep, new or upgrade, build page by page, prove the choice was honoured |
 | `workflow` | Saved, resumable multi-agent workflows: dependencies, conditions, retries, loop-backs, owner gates, verify-gated steps, per-agent stats |
 | `agent-eval` | Eval cases with fixed checks, pass@k and pass^k, before and after verdicts for every agent change |
 
@@ -353,7 +403,7 @@ Templates are not loaded until the Overseer forges them into your project, so 26
 `thermos` (security and quality reviewers in parallel), `interrogate` (three reviewers, one judgment), `code-review`, `verify-this` (baseline vs treatment, verdict), `show-me-your-work` (decision ledger), and the `judge` agent that never grades its own homework.
 
 ### Clean code
-`deslop`, `unslop`, `lean`, `repo-audit`, `shortcut-ledger`, `encode-lesson`, `principles` (20 engineering principles, loaded only when relevant), `architect`, `debugging`, `testing`, `spec-writing`, `release-checklist`, `game-dev-loop`, `ui-floor` (with `ui_check.py`, a read-only floor checker that fails a card, and a scored UI audit).
+`deslop`, `unslop`, `lean`, `repo-audit`, `shortcut-ledger`, `encode-lesson`, `principles` (20 engineering principles, loaded only when relevant), `architect`, `debugging`, `testing`, `spec-writing`, `release-checklist`, `game-dev-loop`, `ui-craft` (exact values, variants, worst-case data, taste rules), `ui-floor` (with `ui_check.py`, a read-only floor checker that fails a card, and a scored UI audit).
 
 ### Data work
 `analysis-loop` and the `analysis` workflow, `data-checks` with `data_check.py` and `nb_check.py`, the `data-analyst` and `data-engineer` templates, a data situation in Overseer Mode, and guard prompts for production dbt runs, full refreshes, warehouse and cloud storage deletes, Airflow triggers and in-place table rewrites. Warehouse credentials are never read; agents work on dev targets.
@@ -373,6 +423,8 @@ The Overseer recommends these when your project needs them. It never installs th
 | Plugin | For |
 |---|---|
 | [hallmark](https://github.com/Nutlope/hallmark) | Art-directed pages that don't look generated |
+| [emil](https://github.com/emilkowalski/skills) | Motion, gestures and the feel of an interface. [Vetting record](docs/vetting/design-engineering-skills.md) |
+| [interfaces](https://github.com/jakubkrehel/skills) | One ranked interface review across seven disciplines. [Vetting record](docs/vetting/design-engineering-skills.md) |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Design critique, audit and polish commands with a compiled anti-pattern detector (build and review). [Vetting record](docs/vetting/impeccable.md) |
 | [Anthropic data plugin](https://github.com/anthropics/knowledge-work-plugins) | Hands-on analysis skills and warehouse connectors (Snowflake, BigQuery, Databricks, Hex, Amplitude). [Vetting record](docs/vetting/data-tools.md) |
 | [dbt-mcp](https://github.com/dbt-labs/dbt-mcp) | dbt's official MCP server: lineage, metrics and dbt commands. [Vetting record](docs/vetting/data-tools.md) |
@@ -411,6 +463,8 @@ The Overseer exists because of these repos. They are some of my favorites, they 
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Gives frontends actual taste | The "never do this" list for generated websites |
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus | Design fluency for agents, with a real detector behind it | Screen modes, refine or redesign, the extra reflexes in `ui-floor`, and the scored, report-only UI audit |
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | A huge, searchable library of design decisions | Design dials, product-type reasoning, master plus per-page overrides, and the priority order for UI rules |
+| [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski | Explains why some interfaces feel right and others do not, down to the millisecond, from the person who made Sonner and Vaul | The motion rules in `ui-craft`, worst-case data, and turning your corrections into taste rules |
+| [jakubkrehel/skills](https://github.com/jakubkrehel/skills) by Jakub Krehel | Interface review as a real discipline: ranked, exact and honest about what it did not check | Surfaces, layout and copy rules, variants on one axis, and the search for what a redesign removed |
 | [meta/astryx](https://github.com/meta/astryx) | A design system built for agents to use | The instruction pattern: one canonical `AGENTS.md`, a thin `CLAUDE.md`, rules that live next to the code |
 | [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) | The deepest SEO toolkit for Claude Code | The audit areas behind the `seo-specialist` agent |
 | [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) | Beautiful pointer-reactive line illustrations | Recommended by the Overseer whenever a project wants that look |

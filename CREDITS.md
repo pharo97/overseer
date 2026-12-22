@@ -39,6 +39,17 @@ Both projects were vetted against exact commits before anything was taken; the r
 
 `skills/ui-floor/scripts/ui_check.py` is original: a standard-library pattern checker for the UI floor, not a port of Impeccable's detector.
 
+## Ideas adapted in v1.6 (rewritten, no code copied)
+
+Read at fixed commits and vetted first; the record is `docs/vetting/design-engineering-skills.md`. Both stay recommended, not bundled.
+
+| Project | License | Idea | Where it lives here |
+|---|---|---|---|
+| [emilkowalski/skills](https://github.com/emilkowalski/skills), Copyright (c) 2026 Emil Kowalski | MIT | How often something is seen decides whether it moves; easing and duration budgets; popups that grow from their trigger; motion that survives interruption; fixing layout shift at its cause; believable worst-case data; learning the owner's taste from their corrections | `skills/ui-craft`, `skills/grow` |
+| [jakubkrehel/skills](https://github.com/jakubkrehel/skills), Copyright (c) 2026 Jakub Krehel | MIT | Nested radii, shadows for depth and borders for structure; delete first, add last; one cause is one finding; variants on one axis; interface copy rules; reading a live page's real system; looking for what a change removed; opening a repeat run by scoring last time's tools | `skills/ui-craft`, `skills/revamp`, `skills/ui-floor`, `skills/overseer/scripts/runs.py` |
+
+`kit.py`, `runs.py`, `design_read.py`, `read_page.js` and `ui_check.py removed` are original.
+
 ## Data work in v1.5
 
 `analysis-loop`, `data-checks`, `data_check.py`, `nb_check.py` and the `data-analyst` template are original. They follow widely shared practice: dbt's test types (`unique`, `not_null`, `accepted_values`, `relationships`), layer names (staging, intermediate, marts) and source freshness from [dbt-labs/dbt-core](https://github.com/dbt-labs/dbt-core) (Apache-2.0), and the analyst's usual checks for grain, join fan-out, reconciliation and Simpson's paradox. Recommended, not bundled, after vetting (`docs/vetting/data-tools.md`): [Anthropic's data plugin](https://github.com/anthropics/knowledge-work-plugins) (Apache-2.0), [dbt-mcp](https://github.com/dbt-labs/dbt-mcp) (Apache-2.0), [SQLFluff](https://github.com/sqlfluff/sqlfluff) (MIT) and [nbstripout](https://github.com/kynan/nbstripout) (MIT).
@@ -49,4 +60,4 @@ The specialist agent templates in `skills/overseer/templates/agents/` started fr
 
 ## Recommended, not bundled
 
-hallmark, taste-skill, Impeccable, ui-ux-pro-max, claude-seo, hairline and astryx are full plugins with their own scripts, linters, themes and browser checks. Copying them in would give you stale forks. The Overseer recommends the real thing when your project needs it. The install commands are in `skills/overseer/references/catalog.md`.
+hallmark, taste-skill, Impeccable, ui-ux-pro-max, emil, interfaces, claude-seo, hairline and astryx are full plugins with their own scripts, linters, themes and browser checks. Copying them in would give you stale forks. The Overseer recommends the real thing when your project needs it. The install commands are in `skills/overseer/references/catalog.md`.

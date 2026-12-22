@@ -2,6 +2,8 @@
 
 A starting map. The `scout` skill extends it per project, and vetted finds are recorded in `team/knowledge/toolbox.md`.
 
+`capabilities.json` beside this file is the machine-readable half: `kit.py match` picks from it. When you add a capability here, add it there too, with the signals that call for it.
+
 Map what the scan finds to what the project should get. **Bundle** items ship with this plugin. **Upstream** items are other people's plugins: give the owner the install command; never install them yourself.
 
 ## By project signal
@@ -11,6 +13,8 @@ Map what the scan finds to what the project should get. **Bundle** items ship wi
 | Any project | `engineering-orchestrator` (if 3+ agents), `code-reviewer`, `judge`, `researcher` | `deslop`, `verify-this`, `task-log`, `encode-lesson`, `debugging`, `testing`, `code-review` | |
 | Bigger than a weekend | | `blueprint`, `directive`, `build-loop`, `architect` | |
 | Web app (Next, React, Vue, Svelte, Astro) | `fullstack-engineer`, `design-engineer`, `qa-engineer` | `design-direction`, `ui-floor`, `lean` | hallmark, taste-skill, impeccable |
+| An existing site to redesign, refresh or upgrade | `design-engineer`, `qa-engineer`, `seo-specialist` for public sites | `revamp`, `ui-craft`, `ui-floor` | interfaces, emil |
+| Motion, gestures, a product that should feel alive | `design-engineer` | `ui-craft` | emil |
 | No `DESIGN.md` yet, or "make it look good" | `design-engineer` | `design-direction` | ui-ux-pro-max (planning) |
 | React design system or component library | `design-engineer` | `design-direction`, `ui-floor` | astryx |
 | Landing page, marketing site, illustrations | `design-engineer`, `seo-specialist` | `design-direction`, `ui-floor`, `unslop` | hallmark, taste-skill, impeccable, hairline, claude-seo |
@@ -53,8 +57,10 @@ Map what the scan finds to what the project should get. **Bundle** items ship wi
 | sqlfluff | SQL linter and formatter with dbt and Jinja support, many dialects | `pip install sqlfluff` (add `sqlfluff-templater-dbt` for dbt projects), then a `.sqlfluff` config |
 | nbstripout | Strips notebook outputs on commit so results, data and secrets in outputs never reach git | `pip install nbstripout` then `nbstripout --install` in the repo (it edits the repo's git config and `.gitattributes`) |
 | ui-ux-pro-max | Planning: local search over styles, palettes, font pairings, UX rules and 20+ stacks; design-system generator. Caution: seven skills; optional logo generators read `~/.claude/.env` and call paid image APIs | `/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` then `/plugin install ui-ux-pro-max@ui-ux-pro-max-skill` |
+| emil (Emil Kowalski) | Build: animation, gestures, interruptible motion, layout shift, worst-case data, prototypes, taste. Caution: 23 skills; `fix-layout-shift` installs a browser harness as a dev dependency when run | `/plugin marketplace add emilkowalski/skills` then `/plugin install emil@emilkowalski` |
+| interfaces (Jakub Krehel) | Review: one ranked report across accessibility, layout, writing, type, colour, polish and motion; also viewport audits and variants. Caution: 17 skills; `upskill` reads past agent sessions and `afk` works unattended, both only when typed | `/plugin marketplace add jakubkrehel/skills` then `/plugin install interfaces@interfaces` |
 | impeccable | Build and review: audit, critique, polish and 20 more design commands, compiled anti-pattern detector, CI output. Caution: hooks on every session, edit and stop; downloads a checksum-pinned engine; telemetry opt-out | `/plugin marketplace add pbakaus/impeccable` then install Impeccable from `/plugin` |
 
 Commands are as published by each project when this bundle was written. If one fails, check the project's README.
 
-**Vetted versions.** The data plugin, dbt-mcp, sqlfluff and nbstripout were vetted against the commits in `docs/vetting/data-tools.md`. ui-ux-pro-max and impeccable were vetted against the exact commits in `docs/vetting/` (in the plugin). A newer version is a new candidate: before recommending it, `scout refresh` re-reads what changed since that commit, hooks and network calls first. Recommend each only for the phase it serves and only when the project has a real UI need; neither is a default.
+**Vetted versions.** The data plugin, dbt-mcp, sqlfluff and nbstripout were vetted against the commits in `docs/vetting/data-tools.md`. emil and interfaces were vetted against the commits in `docs/vetting/design-engineering-skills.md`. ui-ux-pro-max and impeccable were vetted against the exact commits in `docs/vetting/` (in the plugin). A newer version is a new candidate: before recommending it, `scout refresh` re-reads what changed since that commit, hooks and network calls first. Recommend each only for the phase it serves and only when the project has a real UI need; none is a default. Offer one design plugin per stage, not a stack of them: they overlap, and each adds its skills to every session.

@@ -13,6 +13,7 @@ Overseer's core is portable: skills are plain markdown following the Agent Skill
 | Seer loop (capped Stop hook) | hook | no | no | no |
 | Workflow engine, evals, project map, playbook | yes | yes | yes (set `OVERSEER_HOME=~/.agents/overseer`) | yes, wherever Python 3 runs |
 | Data checks (`data_check.py`, `nb_check.py`), analysis loop | yes | yes | yes | yes, wherever Python 3 runs (exports come from the warehouse's own client) |
+| Capability matching (`kit.py`), run ledger (`runs.py`), revamp proof (`design_read.py`) | yes | yes | yes | yes, wherever Python 3 runs |
 | Design direction (`DESIGN.md`), `ui_check.py` floor checks | yes | yes | yes | yes, wherever Python 3 runs (the DESIGN.md linter needs Node) |
 | Instruction file | `CLAUDE.md` | `CLAUDE.md` | `AGENTS.md` | `AGENTS.md` usually |
 

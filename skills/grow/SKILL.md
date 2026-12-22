@@ -21,7 +21,9 @@ The Overseer gets better the same way a senior team does: it notices what went w
 Read since the last retro:
 - `team/TASK_LOG.md`: blocked and partial entries, retries, surprises.
 - `team/reports/*-judge.md`: what failed and why.
-- Owner corrections: times they said "no, do it this way", changed a decision, or rejected output.
+- Owner corrections: times they said "no, do it this way", changed a decision, or rejected output. Design corrections go through `ui-craft learn`, into `DESIGN.md`.
+- `team/evolution.jsonl`: whether what was adopted last time moved the number it was meant to.
+- Chores done by hand three times or more: a saved flow (`team/workflows/`) may be due.
 - `team/knowledge/toolbox.md` and research files added this phase.
 - What went well and should keep happening.
 
