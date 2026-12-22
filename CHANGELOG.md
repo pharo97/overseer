@@ -12,6 +12,7 @@ The Overseer now matches itself to your project, remembers every run, and can re
 - **`ui_check.py removed`**: labels, alt text, focus styles, reduced-motion fallbacks and landmarks a change deleted without a replacement.
 - **Scanner:** recognises WordPress, Shopify, Jekyll, Hugo and plain HTML sites, motion libraries, auth and component libraries. An injection phrase quoted inside a warning is labelled as such; it still shows, and any real use beside it is still flagged.
 - **Absorbed, with credit:** ideas from [emilkowalski/skills](https://github.com/emilkowalski/skills) and [jakubkrehel/skills](https://github.com/jakubkrehel/skills), rewritten, plus a vetting record and install commands for both.
+- **Fixed:** the hooks, including the guard, could fail to start when the plugin was installed under a folder with a space in its name.
 - ADR 0007. 107 tests (30 new).
 
 ## 1.5.0
