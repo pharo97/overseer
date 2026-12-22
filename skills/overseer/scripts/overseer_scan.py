@@ -65,6 +65,9 @@ STACK_SIGNALS = {
     "jupyterlab": "notebooks", "notebook": "notebooks", "scikit-learn": "ml", "statsmodels": "stats", "scipy": "stats",
     "matplotlib": "charts", "seaborn": "charts", "plotly": "charts", "streamlit": "data-app", "dash": "data-app",
     "evidence": "data-app", "@evidence-dev/evidence": "data-app",
+    "motion": "motion-library", "framer-motion": "motion-library", "gsap": "motion-library",
+    "@react-spring/web": "motion-library", "next-auth": "auth", "@clerk/nextjs": "auth", "better-auth": "auth",
+    "@auth/core": "auth", "@storybook/react": "component-library", "storybook": "component-library",
 }
 DATA_TAGS = {"data", "duckdb", "spark", "dbt", "airflow", "dagster", "prefect", "data-quality", "sqlmesh", "dlt",
              "snowflake", "bigquery", "databricks", "notebooks", "stats", "data-app", "warehouse-profile", "looker"}
@@ -98,13 +101,22 @@ def frontmatter(text):
     return data, body
 
 
+def quoted_warning(text, m):
+    before, after = text[max(0, m.start() - 160):m.start()], text[m.end():m.end() + 160]
+    return bool(re.search(r"[\"'\u201c\u2018`]$", before) and re.search(r"steer you|tries to|treat .{0,40}as data|never follow|not instructions", before, re.I)
+                and re.search(r"flag it|report it|move on|ignore it|quote it", after, re.I))
+
+
 def security_issues(text, folder=None):
     found = []
     if HIDDEN_CHARS.search(text):
         found.append("SECURITY: hidden Unicode characters")
-    m = INJECTION.search(text)
-    if m:
-        found.append(f"SECURITY: instruction aimed at the model ('{m.group(0)[:60]}')")
+    hits = list(INJECTION.finditer(text))
+    if hits:
+        # A skill that warns about this phrase quotes it. Still reported, but labelled, and only when every use is a warning.
+        m = next((h for h in hits if not quoted_warning(text, h)), None)
+        note = "" if m else " (quoted as a warning: read it in context)"
+        found.append(f"SECURITY: instruction aimed at the model ('{(m or hits[0]).group(0)[:60]}'){note}")
     if re.search(r"<!--[^>]*\b(you must|ignore|do not tell|secretly)\b", text, re.I):
         found.append("SECURITY: instructions hidden in an HTML comment")
     if folder is not None:
@@ -309,8 +321,28 @@ def detect_stack(root):
         stack.add("github-actions")
     if any(root.glob("**/migrations/*.sql")) if (root / "supabase").is_dir() or (root / "migrations").is_dir() or (root / "db").is_dir() else False:
         stack.add("sql-migrations")
+    stack.update(detect_site(root, manifests))
     stack.update(detect_data(root, manifests))
     return sorted(stack), manifests
+
+
+def detect_site(root, manifests):
+    """Sites with no package.json: plain HTML, WordPress, Shopify, Jekyll and Hugo."""
+    tags = set()
+    markers = {"wordpress": ["wp-config.php", "wp-content", "theme.json"], "shopify": ["layout/theme.liquid", "shopify.theme.toml"],
+               "jekyll": ["_config.yml"], "hugo": ["hugo.toml", "archetypes"]}
+    for tag, names in markers.items():
+        hit = next((n for n in names if (root / n).exists()), None)
+        if hit:
+            tags.add(tag)
+            manifests.append(hit)
+    for folder in ("", "public", "src", "site", "www", "static"):
+        page = next(iter(sorted((root / folder).glob("*.html"))), None)
+        if page:
+            tags.add("html")
+            manifests.append(rel(page, root))
+            break
+    return tags
 
 
 def detect_data(root, manifests):

@@ -16,12 +16,17 @@ A waiver without a reason is itself reported.
 
 Usage:
   ui_check.py scan <path> [<path> ...] [--json FILE] [--strict] [--list-rules]
+  ui_check.py removed [--base REF] [--accept "SIGNAL: reason" ...] [--approved FILE] [<path> ...]
+`removed` reads the lines a change deleted since REF (default HEAD) and reports access and polish that
+went away with nothing in its place: names, alt text, labels, focus styles, reduced-motion fallbacks.
+A redesign is where these get lost, and the new page gives no sign that they were ever there.
 Exit: 0 clean (or reflex only), 1 floor findings (or any finding with --strict), 2 bad usage.
 Python 3 standard library only.
 """
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -66,6 +71,87 @@ MOTION = re.compile(r"@keyframes|\banimation\s*:|\banimate-\w+|transition\s*:|\b
 OUTLINE_NONE = re.compile(r"outline\s*:\s*(none|0)\b|\boutline-none\b")
 FOCUS_VISIBLE = re.compile(r"focus-visible|:focus\b|\bfocus:")
 IGNORE = re.compile(r"ui-floor-ignore\s+([\w-]+)\s*(:\s*(\S.*?))?\s*(\*/|-->|\}|$)")
+
+
+# What a redesign tends to lose. Each pattern counts equivalents together, so swapping aria-label for
+# aria-labelledby, or a clickable div for a real button, is not a loss.
+SIGNALS = [
+    ("accessible-name", "a control or region lost its accessible name", re.compile(r"\baria-label(ledby)?\b")),
+    ("announcement", "a live region or status message is no longer announced", re.compile(r"\baria-live\b|\brole=[\"'{]*(alert|status)\b")),
+    ("state", "a control no longer says whether it is open, selected or invalid",
+     re.compile(r"\baria-(expanded|selected|checked|pressed|current|invalid|describedby)\b")),
+    ("alt-text", "an image lost its alt text", re.compile(r"\balt\s*=")),
+    ("field-label", "a field lost its label", re.compile(r"<label\b|<Label\b")),
+    ("focus-style", "keyboard users lost a focus style", re.compile(r"focus-visible|:focus\b|\bfocus:")),
+    ("reduced-motion", "motion no longer respects the reduced-motion setting", REDUCED_MOTION),
+    ("landmark", "a page landmark or list became a plain box", re.compile(r"<(nav|main|header|footer|ul|ol)\b")),
+    ("native-control", "a native button or link was replaced", re.compile(r"<(button|a|Button|Link)\b")),
+    ("language", "the page language or direction was dropped", re.compile(r"\b(lang|dir)\s*=\s*[\"'{]")),
+    ("steady-numbers", "numbers that change will jitter again", re.compile(r"tabular-nums")),
+]
+
+
+def git(*args):
+    r = subprocess.run(["git", *args], capture_output=True, text=True, errors="replace")
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip().splitlines()[-1] if r.stderr.strip() else "git failed")
+    return r.stdout
+
+
+def removed(base, paths):
+    """Signals with fewer uses after the change than before it, counted over the whole change."""
+    lost, gained = {}, {}
+    current = ""
+    for line in git("diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "--relative", base, "--", *paths).splitlines():
+        if line.startswith("--- "):
+            current = line[6:] if line.startswith("--- a/") else ""
+        elif line.startswith("+++ "):
+            current = line[6:] if line.startswith("+++ b/") else current
+        elif line[:1] in "+-" and Path(current).suffix.lower() in EXTS:
+            for key, _, pat in SIGNALS:
+                n = len(pat.findall(line[1:]))
+                if n and line[0] == "-":
+                    lost.setdefault(key, []).extend([(current, line[1:].strip()[:140])] * n)
+                elif n:
+                    gained[key] = gained.get(key, 0) + n
+    for name in git("ls-files", "--others", "--exclude-standard", "--", *paths).splitlines():
+        f = Path(name)
+        if f.suffix.lower() in EXTS and f.is_file():
+            text = f.read_text(encoding="utf-8", errors="replace")[:MAX_BYTES]
+            for key, _, pat in SIGNALS:
+                gained[key] = gained.get(key, 0) + len(pat.findall(text))
+    return [(key, why, len(lost[key]), gained.get(key, 0), lost[key]) for key, why, _ in SIGNALS
+            if len(lost.get(key, [])) > gained.get(key, 0)]
+
+
+def cmd_removed(args):
+    accepted = {}
+    if args.approved and Path(args.approved).is_file():     # lines like: accept landmark: the old nav became a menu
+        args.accept += [line.strip()[7:] for line in Path(args.approved).read_text(encoding="utf-8").splitlines()
+                        if line.strip().startswith("accept ")]
+    for item in args.accept:
+        key, _, reason = item.partition(":")
+        if key.strip() not in {k for k, _, _ in SIGNALS} or not reason.strip():
+            print(f"ui_check: --accept needs 'signal: reason', got {item!r}", file=sys.stderr)
+            return 2
+        accepted[key.strip()] = reason.strip()
+    try:
+        losses = removed(args.base, args.paths or ["."])
+    except (RuntimeError, OSError) as e:
+        print(f"ui_check: {e}", file=sys.stderr)
+        return 2
+    failing = 0
+    for key, why, was, now, where in losses:
+        if key in accepted:
+            print(f"- accepted {key}: {accepted[key]}")
+            continue
+        failing += 1
+        print(f"- {key}: {why} ({was} removed, {now} added)")
+        for name, snippet in where[:5]:
+            print(f"    {name}: {snippet}")
+    print(f"ui_check: {failing} kind(s) of access or polish removed since {args.base} with nothing in place. "
+          "Each is a lead: read the file before calling it a regression.")
+    return 1 if failing else 0
 
 
 def files_under(paths):
@@ -145,7 +231,14 @@ def main(argv=None):
     s.add_argument("--json", metavar="FILE", help="also write findings as JSON")
     s.add_argument("--strict", action="store_true", help="reflex findings also fail the run")
     s.add_argument("--list-rules", action="store_true")
+    d = sub.add_parser("removed", help="what a change deleted and did not replace")
+    d.add_argument("paths", nargs="*")
+    d.add_argument("--base", default="HEAD", help="git ref to compare with (default HEAD)")
+    d.add_argument("--accept", action="append", default=[], help="'signal: reason' for a loss that is intended")
+    d.add_argument("--approved", help="file of owner-approved exceptions; its 'accept signal: reason' lines count")
     args = ap.parse_args(argv)
+    if args.cmd == "removed":
+        return cmd_removed(args)
     if args.cmd != "scan":
         ap.print_help()
         return 2

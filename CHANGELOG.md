@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0
+
+The Overseer now matches itself to your project, remembers every run, and can revamp a site you already have.
+
+- **Capability matching** (`kit.py`, `capabilities.json`): the scan becomes signals, and the signals pick the agents, skills, tools, agentic flows, loops and plugins this project needs, each with its reason. One pick where several overlap; "not yet" when something must exist first; plugins are offered, never installed.
+- **Flows and loops, suggested when the work has that shape**, with the command that ends each loop. Guidance for designing a project's own flow. Loops that would end on an opinion are refused.
+- **Runs that build on each other** (`runs.py`, `team/evolution.jsonl`, `team/EVOLUTION.md`): what improved, what slipped, whether each accepted change moved the number it was meant to, what was agreed and never done, and one focus. `/overseer evolve` runs the pass on demand. A no is remembered with its reason. Five levels: Safe, Steady, Planned, Checked, Evolving.
+- **`/overseer revamp`** (also `rvamp`): records the design an existing site really has, reviews look and flow separately, then asks: keep my direction and colours, make something new, or simply upgrade what is there. A `revamp` workflow with owner gates. `design_read.py compare` fails when the result breaks that choice or loses a page; `read_page.js` reads a live page.
+- **`ui-craft` skill**: motion, surfaces, type, layout and copy with exact values; real alternatives behind a switcher; believable worst-case data; the owner's repeated corrections turned into rules.
+- **`ui_check.py removed`**: labels, alt text, focus styles, reduced-motion fallbacks and landmarks a change deleted without a replacement.
+- **Scanner:** recognises WordPress, Shopify, Jekyll, Hugo and plain HTML sites, motion libraries, auth and component libraries. An injection phrase quoted inside a warning is labelled as such; it still shows, and any real use beside it is still flagged.
+- **Absorbed, with credit:** ideas from [emilkowalski/skills](https://github.com/emilkowalski/skills) and [jakubkrehel/skills](https://github.com/jakubkrehel/skills), rewritten, plus a vetting record and install commands for both.
+- ADR 0007. 107 tests (30 new).
+
 ## 1.5.0
 
 The Overseer for data people. Run `/overseer` in a pipeline repo, a dbt project or a folder of notebooks and it understands what it is looking at, plans in questions and contracts instead of features, and gates every card on a check that exits 0 or 1.

@@ -38,5 +38,5 @@ updated: 2026-01-01 12:00
 Field values:
 - `mode`: `active` (the hook steers new sessions back into the mode), `paused` (`/overseer pause`), `done`.
 - `autonomy`: `autopilot`, `guided`, `teach`.
-- `situation`: `idea`, `download`, `half-built`, `structured`.
+- `situation`: `idea`, `download`, `half-built`, `structured`, `revamp`.
 - `stage`: `arrive`, `understand`, `recon`, `plan`, `setup`, `build`, `gate`.

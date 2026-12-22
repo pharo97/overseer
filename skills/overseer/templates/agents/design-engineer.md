@@ -61,7 +61,7 @@ What the screen is for; the components and tokens used or added; states covered;
 
 ## 5. Relevant skills
 
-`ui-floor`, `design-direction`, `unslop` (all UI copy), `verify-this`, `lean`
+`ui-floor`, `design-direction`, `ui-craft` (exact values, variants, worst-case data), `revamp` (existing sites), `unslop` (all UI copy), `verify-this`, `lean`
 
 ## 6. Logging requirement
 

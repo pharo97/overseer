@@ -50,13 +50,14 @@ When time is short, fix in this order: accessibility, touch and interaction, per
 
 ## Finish
 
-One primary button style, one container width, one column gap, one radius per nesting level. Body text 16px or more. Containers capped and centred at 1920 (gutters grow, the measure does not). Controls show all their states: default, hover, active, focus, disabled, loading, error, success.
+One primary button style, one container width, one column gap, one radius per nesting level. Body text 16px or more. Containers capped and centred at 1920 (gutters grow, the measure does not). Controls show all their states: default, hover, active, focus, disabled, loading, error, success. Exact values for motion, surfaces, type, layout and copy are in the `ui-craft` skill.
 
 ## Check
 
 1. **Mechanical half:** `python3 -I scripts/ui_check.py scan <paths>` (beside this file; in a project, `team/tools/ui_check.py`). It finds `transition: all`, layout-property animation, `100vw`, removed focus outlines, motion with no reduced-motion fallback, literal colours in components, images without alt, and the Reflex patterns above. Floor findings exit 1, so it works as an acceptance command. Waive one finding with `ui-floor-ignore <rule>: <reason>` on the line or the line above; a waiver with no reason fails. `--list-rules` shows them all.
 2. **Rendered half:** if the project has Playwright or a dev server, render at 390, 768, 1280 and 1440, screenshot, and look. Contrast, overflow, hierarchy and the hero-at-1280x800 rule only show up rendered. Run the project's accessibility check (axe, Lighthouse) if it has one.
-3. Report: Floor failures fixed, Reflex items fixed or waived with reasons, Finish items answered. Keep what the checker found apart from what you judged by eye, and name the false positives.
+3. **What the change took away:** `python3 -I scripts/ui_check.py removed --base <ref>` lists labels, alt text, focus styles, reduced-motion fallbacks and landmarks a change deleted without a replacement. The new page looks fine without them, so nobody notices. Run it on every redesign and every UI refactor.
+4. Report: Floor failures fixed, Reflex items fixed or waived with reasons, Finish items answered. Keep what the checker found apart from what you judged by eye, and name the false positives.
 
 ## Audit (report only)
 
@@ -81,8 +82,10 @@ The floor stops a page looking generated. It does not design one. For art direct
 - **astryx** (React 19 design system with a CLI agents can use): `claude plugin marketplace add meta/astryx` then `claude plugin install astryx@astryx`
 - **hairline** (pointer-reactive isometric line figures): `npx skills add lucasmarkes/hairline`
 - **ui-ux-pro-max** (planning: searchable local data for styles, palettes, font pairings, UX rules and 20+ stacks; feeds `design-direction`): `/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` then `/plugin install ui-ux-pro-max@ui-ux-pro-max-skill`. Installs seven skills; its optional logo and identity generators send prompts to paid image APIs and read API keys from `~/.claude/.env`.
+- **emil** (motion, gestures and feel, from Emil Kowalski): `/plugin marketplace add emilkowalski/skills` then `/plugin install emil@emilkowalski`
+- **interfaces** (one ranked review across seven disciplines, from Jakub Krehel): `/plugin marketplace add jakubkrehel/skills` then `/plugin install interfaces@interfaces`
 - **Impeccable** (build and review: 24 design commands such as audit, critique, polish, distill and typeset, plus a compiled anti-pattern detector): `/plugin marketplace add pbakaus/impeccable`, then install it from `/plugin`. Installs hooks on session start, every Edit and Write, and Stop, and downloads a checksum-pinned engine binary. Turn its telemetry off with `DO_NOT_TRACK=1` if the owner prefers.
 
-Both were vetted by the Overseer (see `docs/vetting/` in the plugin). Recommend one when the need is real, not by default.
+ui-ux-pro-max, Impeccable, emil and interfaces were vetted by the Overseer (see `docs/vetting/` in the plugin). Recommend one when the need is real, not by default.
 
 If the project already has a `DESIGN.md`, a design system, or design tokens, those win over everything here except the Floor.

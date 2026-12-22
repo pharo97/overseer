@@ -20,6 +20,13 @@ The detail behind the stages in the skill.
 - `bless` findings feed the plan: the worst slop, missing tests and risky settings become Phase 0 or Phase 1 cards.
 - Do not rewrite what works. Small, verified steps.
 
+### Revamp (a working site or app that should look or work better)
+- The `revamp` skill runs this. Record the current design before anyone has an opinion about it.
+- One question decides the rest: keep the direction and colours, make something new, or simply upgrade what is there. Never mix them.
+- Look and flow are reviewed separately. A prettier page with the same dead ends is not a revamp.
+- Page addresses, forms, analytics and sign-in must survive. The proof is a comparison, not a promise.
+- A half-built app that also looks rough is Half-built first: stabilise, then revamp.
+
 ### Data (pipelines, dbt, notebooks, analyses)
 Combines with any situation above. Data work is mostly questions and contracts, not features.
 - **Safety first.** Find out which target is dev and which is production before anything runs. Agents only ever use dev or CI targets; production runs, full refreshes, backfills, deletes and overwrites go to the owner (the guard hook asks). Never read `profiles.yml`, `.env` or key files.
@@ -32,6 +39,7 @@ Combines with any situation above. Data work is mostly questions and contracts, 
 
 ### Structured (already has a plan pack)
 - Read `team/` and resume. Check that the task log matches the code (`git log`). Fix drift before building.
+- Nothing open? Run the Evolve pass from the skill: compare with the last run, settle what helped, pick one focus.
 
 ## Question bank (pick what the files do not answer)
 
@@ -51,6 +59,7 @@ Use AskUserQuestion. Put your recommendation first and label it "(Recommended)".
 | Data: audience (data only) | Who uses the numbers, and for what? | me, to decide something; my team, in a recurring report or dashboard; customers or finance, so it must be exact |
 | Data: sensitivity (data only) | Does the data include personal information (names, emails, payments, health)? | yes, keep it aggregated outside the warehouse (Recommended if unsure); no, it is business or public data |
 | Look and feel (UI only) | How should it look and feel? | propose two or three directions for me to pick (Recommended); I have a site I want it to feel like; I have a brand or design system already |
+| Revamp (existing site only) | What should we do with the design you have? | keep my direction and colours, better layout and flow; make something new; simply upgrade what is there. Recommend the one the review supports |
 
 Never ask more than eight questions in total before showing a plan. Assume and say so for the rest.
 
